@@ -402,7 +402,7 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
   <div class="mrow">소리 <input type="range" id="mVol" min="0" max="1" step="0.05" value="0.6" style="flex:1"></div>
   <div class="mrow"><button class="pb" id="mStop" style="flex:1">⏹ 멈추기</button><button class="pb on" id="mAuto" style="flex:1">💡 불 켤 때 자동</button></div>
   <div class="mrow"><button class="pb" id="mShuf" style="flex:1">🔀 섞어서 듣기</button></div>
-  <p class="small">잔잔한 오르골 소리로 한 곡에 30초쯤 흘러요. 한 곡이 끝나면 다음 곡으로 넘어가요. 노래는 이 컴퓨터에서만 나와요.</p>
+  <p class="small">통통 튀는 오르골 소리로 한 곡에 30초쯤 흘러요. 한 곡이 끝나면 다음 곡으로 넘어가요. 노래는 이 컴퓨터에서만 나와요.</p>
 </aside>
 
 <!-- 팀 고르기 -->
@@ -1328,16 +1328,16 @@ async function savePhoto(){
 
 /* ═════════ 노래 (직접 만든 캐럴 멜로디) ═════════ */
 const MUS={ctx:null, gain:null, idx:0, playing:false, timer:null, audio:null, vol:.6, auto:true, shuffle:false, list:[
-  {name:'징글벨', bpm:200, tr:0, bar:4, jingle:true, notes:'E4/1 E4/1 E4/2 E4/1 E4/1 E4/2 E4/1 G4/1 C4/1.5 D4/.5 E4/4 F4/1 F4/1 F4/1.5 F4/.5 F4/1 E4/1 E4/1 E4/.5 E4/.5 E4/1 D4/1 D4/1 E4/1 D4/2 G4/2 E4/1 E4/1 E4/2 E4/1 E4/1 E4/2 E4/1 G4/1 C4/1.5 D4/.5 E4/4 F4/1 F4/1 F4/1.5 F4/.5 F4/1 E4/1 E4/1 E4/.5 E4/.5 G4/1 G4/1 F4/1 D4/1 C4/4 R/2'},
-  {name:'위 위시 유 어 메리 크리스마스', bpm:170, tr:0, bar:3, jingle:true, notes:'D4/1 G4/1 G4/.5 A4/.5 G4/.5 F#4/.5 E4/1 E4/1 E4/1 A4/1 A4/.5 B4/.5 A4/.5 G4/.5 F#4/1 D4/1 D4/1 B4/1 B4/.5 C5/.5 B4/.5 A4/.5 G4/1 E4/1 D4/.5 D4/.5 E4/1 A4/1 F#4/1 G4/3 R/2'},
-  {name:'기쁘다 구주 오셨네', bpm:150, tr:0, bar:4, jingle:false, notes:'C5/2 B4/1.5 A4/.5 G4/3 F4/1 E4/2 D4/2 C4/3 G4/1 A4/3 A4/1 B4/3 B4/1 C5/6 C5/1 C5/1 B4/1 A4/1 G4/1 G4/1.5 F4/.5 E4/1 C5/1 C5/1 B4/1 A4/1 G4/1 G4/1.5 F4/.5 E4/1 E4/1 E4/1 E4/1 E4/1 E4/.5 F4/.5 G4/3 F4/.5 E4/.5 D4/1 D4/1 D4/1 D4/.5 E4/.5 F4/3 E4/.5 D4/.5 C4/1 C5/2 A4/1 G4/1.5 F4/.5 E4/1 F4/1 E4/2 D4/2 C4/4 R/2'},
-  {name:'덱 더 홀', bpm:150, tr:0, bar:4, jingle:true, notes:'G4/1.5 F4/.5 E4/1 D4/1 C4/1 D4/1 E4/1 C4/1 D4/.5 E4/.5 F4/.5 D4/.5 E4/1.5 D4/.5 C4/1 B3/1 C4/2 R/1 G4/1.5 F4/.5 E4/1 D4/1 C4/1 D4/1 E4/1 C4/1 D4/.5 E4/.5 F4/.5 D4/.5 E4/1.5 D4/.5 C4/1 B3/1 C4/3 R/2'},
-  {name:'고요한 밤 거룩한 밤', bpm:96, tr:0, bar:3, jingle:false, notes:'G4/1.5 A4/.5 G4/1 E4/3 G4/1.5 A4/.5 G4/1 E4/3 D5/2 D5/1 B4/3 C5/2 C5/1 G4/3 A4/2 A4/1 C5/1.5 B4/.5 A4/1 G4/1.5 A4/.5 G4/1 E4/3 A4/2 A4/1 C5/1.5 B4/.5 A4/1 G4/1.5 A4/.5 G4/1 E4/3 D5/2 D5/1 F5/1.5 D5/.5 B4/1 C5/3 E5/3 C5/1 G4/1 E4/1 G4/1.5 F4/.5 D4/1 C4/4 R/2'},
-  {name:'오 크리스마스 트리', bpm:110, tr:0, bar:3, jingle:false, notes:'C4/1 F4/1.5 F4/.5 F4/1.5 G4/1 A4/1.5 A4/.5 A4/2 A4/1 G4/1 A4/1 Bb4/2 E4/1 G4/1 F4/2 R/1 C5/1 C5/1 A4/1 D5/1.5 C5/.5 C5/1 Bb4/1 Bb4/1 G4/1 C5/1.5 Bb4/.5 Bb4/1 A4/2 C4/1 F4/1.5 F4/.5 F4/1.5 G4/1 A4/1.5 A4/.5 A4/2 A4/1 G4/1 A4/1 Bb4/2 E4/1 G4/1 F4/3 R/2'},
-  {name:'천사 찬송하기를', bpm:130, tr:0, bar:4, jingle:false, notes:'C4/1 F4/1 F4/1.5 E4/.5 F4/1 A4/1 A4/1 G4/1 C5/1 C5/1 C5/1.5 Bb4/.5 A4/1 G4/1 A4/2 C4/1 F4/1 F4/1.5 E4/.5 F4/1 A4/1 A4/1 G4/1 C5/1 G4/1 G4/1.5 E4/.5 E4/1 D4/1 C4/2 C5/1 C5/1 C5/1 F4/1 Bb4/1 A4/1 A4/2 C5/1 C5/1 C5/1 F4/1 Bb4/1 A4/1 A4/2 D5/1.5 D5/.5 D5/1 C5/1 Bb4/1 A4/1 Bb4/2 G4/1 A4/.5 Bb4/.5 C5/1.5 F4/.5 F4/1 G4/1 F4/3 R/2'},
-  {name:'참 반가운 신도여', bpm:120, tr:0, bar:4, jingle:false, notes:'G4/1 G4/2 D4/1 G4/1 A4/2 D4/2 B4/1 A4/1 B4/1 C5/1 B4/2 A4/1 G4/1 G4/2 F#4/1 E4/1 F#4/1 G4/1 A4/1 B4/1 F#4/2 E4/1.5 D4/.5 D4/3 R/1 D5/2 C5/1 B4/1 C5/2 B4/2 A4/1 B4/1 G4/1 A4/1 F#4/1.5 E4/.5 D4/2 G4/1 G4/1 F#4/1 G4/1 A4/1 G4/2 D4/1 B4/1 B4/1 A4/1 B4/1 C5/1 B4/2 A4/1 B4/1 C5/1 B4/1 A4/1 G4/1 F#4/2 G4/1 C5/1 B4/2 A4/1.5 G4/.5 G4/4 R/2'},
-  {name:'저 들 밖에 한밤중에', bpm:130, tr:0, bar:3, jingle:false, notes:'E4/.5 D4/.5 C4/1.5 D4/.5 E4/.5 F4/.5 G4/2 A4/.5 B4/.5 C5/1 B4/1 A4/1 G4/2 A4/.5 B4/.5 C5/1 B4/1 A4/1 G4/1 A4/1 B4/1 C5/1 G4/1 F4/1 E4/2 E4/.5 D4/.5 C4/1.5 D4/.5 E4/.5 F4/.5 G4/2 C5/.5 B4/.5 A4/2 A4/1 G4/3 E4/.5 D4/.5 C4/1.5 D4/.5 E4/.5 F4/.5 G4/2 C5/.5 B4/.5 A4/2 A4/1 G4/2 C5/1 B4/1 A4/1 G4/1 A4/1 B4/1 C5/1 G4/1 F4/1 E4/3 R/2'},
-  {name:'천사들의 노래가', bpm:130, tr:0, bar:4, jingle:false, notes:'A4/1 A4/1 A4/1 C5/1 C5/1.5 Bb4/.5 A4/2 A4/1 G4/1 A4/1 C5/1 A4/1.5 G4/.5 F4/2 A4/1 A4/1 A4/1 C5/1 C5/1.5 Bb4/.5 A4/2 A4/1 G4/1 A4/1 C5/1 A4/1.5 G4/.5 F4/2 C5/3 D5/.5 C5/.5 Bb4/.5 A4/.5 Bb4/3 C5/.5 Bb4/.5 A4/.5 G4/.5 A4/3 Bb4/.5 A4/.5 G4/.5 F4/.5 G4/1.5 C4/.5 C4/1 F4/1 G4/1 A4/1 Bb4/1 A4/2 G4/2 C5/3 D5/.5 C5/.5 Bb4/.5 A4/.5 Bb4/3 C5/.5 Bb4/.5 A4/.5 G4/.5 A4/3 Bb4/.5 A4/.5 G4/.5 F4/.5 G4/1.5 C4/.5 C4/1 F4/1 G4/1 A4/1 Bb4/1 A4/2 G4/2 F4/4 R/2'}
+  {name:'징글벨', bpm:200, tr:12, bar:4, jingle:true, notes:'E4/1 E4/1 E4/2 E4/1 E4/1 E4/2 E4/1 G4/1 C4/1.5 D4/.5 E4/4 F4/1 F4/1 F4/1.5 F4/.5 F4/1 E4/1 E4/1 E4/.5 E4/.5 E4/1 D4/1 D4/1 E4/1 D4/2 G4/2 E4/1 E4/1 E4/2 E4/1 E4/1 E4/2 E4/1 G4/1 C4/1.5 D4/.5 E4/4 F4/1 F4/1 F4/1.5 F4/.5 F4/1 E4/1 E4/1 E4/.5 E4/.5 G4/1 G4/1 F4/1 D4/1 C4/4 R/2'},
+  {name:'위 위시 유 어 메리 크리스마스', bpm:170, tr:12, bar:3, jingle:true, notes:'D4/1 G4/1 G4/.5 A4/.5 G4/.5 F#4/.5 E4/1 E4/1 E4/1 A4/1 A4/.5 B4/.5 A4/.5 G4/.5 F#4/1 D4/1 D4/1 B4/1 B4/.5 C5/.5 B4/.5 A4/.5 G4/1 E4/1 D4/.5 D4/.5 E4/1 A4/1 F#4/1 G4/3 R/2'},
+  {name:'기쁘다 구주 오셨네', bpm:150, tr:12, bar:4, jingle:false, notes:'C5/2 B4/1.5 A4/.5 G4/3 F4/1 E4/2 D4/2 C4/3 G4/1 A4/3 A4/1 B4/3 B4/1 C5/6 C5/1 C5/1 B4/1 A4/1 G4/1 G4/1.5 F4/.5 E4/1 C5/1 C5/1 B4/1 A4/1 G4/1 G4/1.5 F4/.5 E4/1 E4/1 E4/1 E4/1 E4/1 E4/.5 F4/.5 G4/3 F4/.5 E4/.5 D4/1 D4/1 D4/1 D4/.5 E4/.5 F4/3 E4/.5 D4/.5 C4/1 C5/2 A4/1 G4/1.5 F4/.5 E4/1 F4/1 E4/2 D4/2 C4/4 R/2'},
+  {name:'덱 더 홀', bpm:150, tr:12, bar:4, jingle:true, notes:'G4/1.5 F4/.5 E4/1 D4/1 C4/1 D4/1 E4/1 C4/1 D4/.5 E4/.5 F4/.5 D4/.5 E4/1.5 D4/.5 C4/1 B3/1 C4/2 R/1 G4/1.5 F4/.5 E4/1 D4/1 C4/1 D4/1 E4/1 C4/1 D4/.5 E4/.5 F4/.5 D4/.5 E4/1.5 D4/.5 C4/1 B3/1 C4/3 R/2'},
+  {name:'고요한 밤 거룩한 밤', bpm:96, tr:12, bar:3, jingle:false, notes:'G4/1.5 A4/.5 G4/1 E4/3 G4/1.5 A4/.5 G4/1 E4/3 D5/2 D5/1 B4/3 C5/2 C5/1 G4/3 A4/2 A4/1 C5/1.5 B4/.5 A4/1 G4/1.5 A4/.5 G4/1 E4/3 A4/2 A4/1 C5/1.5 B4/.5 A4/1 G4/1.5 A4/.5 G4/1 E4/3 D5/2 D5/1 F5/1.5 D5/.5 B4/1 C5/3 E5/3 C5/1 G4/1 E4/1 G4/1.5 F4/.5 D4/1 C4/4 R/2'},
+  {name:'오 크리스마스 트리', bpm:110, tr:12, bar:3, jingle:false, notes:'C4/1 F4/1.5 F4/.5 F4/1.5 G4/1 A4/1.5 A4/.5 A4/2 A4/1 G4/1 A4/1 Bb4/2 E4/1 G4/1 F4/2 R/1 C5/1 C5/1 A4/1 D5/1.5 C5/.5 C5/1 Bb4/1 Bb4/1 G4/1 C5/1.5 Bb4/.5 Bb4/1 A4/2 C4/1 F4/1.5 F4/.5 F4/1.5 G4/1 A4/1.5 A4/.5 A4/2 A4/1 G4/1 A4/1 Bb4/2 E4/1 G4/1 F4/3 R/2'},
+  {name:'천사 찬송하기를', bpm:130, tr:12, bar:4, jingle:false, notes:'C4/1 F4/1 F4/1.5 E4/.5 F4/1 A4/1 A4/1 G4/1 C5/1 C5/1 C5/1.5 Bb4/.5 A4/1 G4/1 A4/2 C4/1 F4/1 F4/1.5 E4/.5 F4/1 A4/1 A4/1 G4/1 C5/1 G4/1 G4/1.5 E4/.5 E4/1 D4/1 C4/2 C5/1 C5/1 C5/1 F4/1 Bb4/1 A4/1 A4/2 C5/1 C5/1 C5/1 F4/1 Bb4/1 A4/1 A4/2 D5/1.5 D5/.5 D5/1 C5/1 Bb4/1 A4/1 Bb4/2 G4/1 A4/.5 Bb4/.5 C5/1.5 F4/.5 F4/1 G4/1 F4/3 R/2'},
+  {name:'참 반가운 신도여', bpm:120, tr:12, bar:4, jingle:false, notes:'G4/1 G4/2 D4/1 G4/1 A4/2 D4/2 B4/1 A4/1 B4/1 C5/1 B4/2 A4/1 G4/1 G4/2 F#4/1 E4/1 F#4/1 G4/1 A4/1 B4/1 F#4/2 E4/1.5 D4/.5 D4/3 R/1 D5/2 C5/1 B4/1 C5/2 B4/2 A4/1 B4/1 G4/1 A4/1 F#4/1.5 E4/.5 D4/2 G4/1 G4/1 F#4/1 G4/1 A4/1 G4/2 D4/1 B4/1 B4/1 A4/1 B4/1 C5/1 B4/2 A4/1 B4/1 C5/1 B4/1 A4/1 G4/1 F#4/2 G4/1 C5/1 B4/2 A4/1.5 G4/.5 G4/4 R/2'},
+  {name:'저 들 밖에 한밤중에', bpm:130, tr:12, bar:3, jingle:false, notes:'E4/.5 D4/.5 C4/1.5 D4/.5 E4/.5 F4/.5 G4/2 A4/.5 B4/.5 C5/1 B4/1 A4/1 G4/2 A4/.5 B4/.5 C5/1 B4/1 A4/1 G4/1 A4/1 B4/1 C5/1 G4/1 F4/1 E4/2 E4/.5 D4/.5 C4/1.5 D4/.5 E4/.5 F4/.5 G4/2 C5/.5 B4/.5 A4/2 A4/1 G4/3 E4/.5 D4/.5 C4/1.5 D4/.5 E4/.5 F4/.5 G4/2 C5/.5 B4/.5 A4/2 A4/1 G4/2 C5/1 B4/1 A4/1 G4/1 A4/1 B4/1 C5/1 G4/1 F4/1 E4/3 R/2'},
+  {name:'천사들의 노래가', bpm:130, tr:12, bar:4, jingle:false, notes:'A4/1 A4/1 A4/1 C5/1 C5/1.5 Bb4/.5 A4/2 A4/1 G4/1 A4/1 C5/1 A4/1.5 G4/.5 F4/2 A4/1 A4/1 A4/1 C5/1 C5/1.5 Bb4/.5 A4/2 A4/1 G4/1 A4/1 C5/1 A4/1.5 G4/.5 F4/2 C5/3 D5/.5 C5/.5 Bb4/.5 A4/.5 Bb4/3 C5/.5 Bb4/.5 A4/.5 G4/.5 A4/3 Bb4/.5 A4/.5 G4/.5 F4/.5 G4/1.5 C4/.5 C4/1 F4/1 G4/1 A4/1 Bb4/1 A4/2 G4/2 C5/3 D5/.5 C5/.5 Bb4/.5 A4/.5 Bb4/3 C5/.5 Bb4/.5 A4/.5 G4/.5 A4/3 Bb4/.5 A4/.5 G4/.5 F4/.5 G4/1.5 C4/.5 C4/1 F4/1 G4/1 A4/1 Bb4/1 A4/2 G4/2 F4/4 R/2'}
 ]};
 function ac(){ if(!MUS.ctx) MUS.ctx=new (window.AudioContext||window.webkitAudioContext)(); if(MUS.ctx.state==='suspended') MUS.ctx.resume(); return MUS.ctx; }
 function freq(n,tr){ const m=n.match(/^([A-G])(#|b)?(\d)$/); const s={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0); return 440*Math.pow(2,(12*(+m[3]+1)+s+tr-69)/12); }
@@ -1349,18 +1349,18 @@ function bell(c,out,f,t,d,amp=1){
   });
 }
 let noiseBuf=null;
-function sleigh(c,out,t){
+function sleigh(c,out,t,vol=.16){
   if(!noiseBuf){ noiseBuf=c.createBuffer(1,c.sampleRate*.25,c.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3); }
   const src=c.createBufferSource(), hp=c.createBiquadFilter(), g=c.createGain();
-  src.buffer=noiseBuf; hp.type='highpass'; hp.frequency.value=6500; g.gain.value=.16;
+  src.buffer=noiseBuf; hp.type='highpass'; hp.frequency.value=6500; g.gain.value=vol;
   src.connect(hp); hp.connect(g); g.connect(out); src.start(t);
 }
 // 잔잔한 오르골 소리 (부드러운 사인파, 메아리 없음)
 function softNote(c,out,f,t,d,amp=1){
-  const len=Math.min(2.6, Math.max(.9, d*1.7));
-  [[1,.5],[2,.07]].forEach(([mul,a])=>{
-    const o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.value=f*mul;
-    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(a*amp,t+.04); g.gain.exponentialRampToValueAtTime(.0005,t+len);
+  const len=Math.min(1.5, Math.max(.35, d*1.15));
+  [[1,'sine',.42],[1,'triangle',.14],[2,'sine',.1],[3,'sine',.03]].forEach(([mul,type,a])=>{
+    const o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.value=f*mul;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(a*amp,t+.012); g.gain.exponentialRampToValueAtTime(.0005,t+len);
     o.connect(g); g.connect(out); o.start(t); o.stop(t+len+.05);
   });
 }
@@ -1370,7 +1370,7 @@ function arrange(s){
   const toks=s.notes.trim().split(/\s+/).map(x=>{ const [n,b]=x.split('/'); return {n, b:parseFloat(b)}; });
   while(toks.length && toks[toks.length-1].n==='R') toks.pop();
   const B=toks.reduce((a,x)=>a+x.b,0);
-  const calm=clamp(Math.round(s.bpm*0.62),58,96);
+  const calm=clamp(Math.round(s.bpm*0.82),76,140);
   const full=B*60/calm, reps=full>=SONG_SEC-4 ? 1 : Math.ceil((SONG_SEC-4)/full), bpm=calm;
   let seq=[]; for(let r=0;r<reps;r++){ seq=seq.concat(toks); if(r<reps-1) seq.push({n:'R',b:2}); }
   const spb=60/bpm; let t=0, cut=null;
@@ -1387,18 +1387,19 @@ function playSong(i){
   if(s.url){ const a=new Audio(s.url); a.volume=MUS.vol; a.onended=()=>MUS.playing&&playSong(nextIdx()); a.play().catch(()=>{}); MUS.audio=a; }
   else{
     const c=ac(), g=c.createGain(), lp=c.createBiquadFilter();
-    lp.type='lowpass'; lp.frequency.value=2200; g.gain.value=MUS.vol*.55; lp.connect(g); g.connect(c.destination); MUS.gain=g;
+    lp.type='lowpass'; lp.frequency.value=4500; g.gain.value=MUS.vol*.55; lp.connect(g); g.connect(c.destination); MUS.gain=g;
     const {seq,spb,bar}=arrange(s), tr=s.tr||0;
     let t=c.currentTime+.3, beat=0;
     seq.forEach(x=>{
       const d=x.b*spb;
       if(x.n!=='R'){
         softNote(c,lp,freq(x.n,tr),t,d);
-        if(Math.abs(beat%bar)<.01) softNote(c,lp,freq(x.n,tr-24),t,spb*bar,.45);   // 마디 첫 음에 낮고 부드러운 소리
+        if(Math.abs(beat%bar)<.01) softNote(c,lp,freq(x.n,tr-12),t,spb*1.5,.28);   // 마디 첫 음에 살짝 받쳐 주는 소리
       }
+      if(s.jingle) for(let k=Math.ceil(beat-1e-6);k<beat+x.b-1e-6;k++) sleigh(c,g,t+(k-beat)*spb,.07);   // 신나는 곡엔 작은 방울 소리
       t+=d; beat+=x.b;
     });
-    MUS.timer=setTimeout(()=>MUS.playing&&playSong(nextIdx()), (t-c.currentTime)*1000+2500);
+    MUS.timer=setTimeout(()=>MUS.playing&&playSong(nextIdx()), (t-c.currentTime)*1000+1500);
   }
   renderSongs();
 }
