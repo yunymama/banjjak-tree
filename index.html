@@ -132,6 +132,11 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 #cells.grid .orn{pointer-events:none}
 #empty{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-family:'Jua';font-size:28px;text-align:center;padding:20px}
 .pill.team.click{cursor:pointer;background:#ffffff38}
+.ti{display:inline-block;vertical-align:middle;overflow:visible}
+.pill .ti{margin:-6px 0}
+#tpList b .ti{animation:none}
+#tpList button:hover .ti{animation:wig .5s}
+.chip b{display:inline-flex}
 .pill.team u{font-size:12px;opacity:.8;margin-left:4px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .modes button{background:#f1f5f2;border:3px solid transparent;border-radius:18px;padding:14px 8px;display:flex;flex-direction:column;gap:6px;align-items:center}
@@ -595,7 +600,7 @@ function treeList(){
   return Array.from({length:Math.max(1,S.teams)},(_,i)=>'T'+(i+1));
 }
 function treeName(tid, html){
-  if(tid[0]==='T'){ if(S.teams<=1) return '🎄 우리반 트리'; const t=TEAMS[+tid.slice(1)-1]; return `${t.e} ${t.n}`; }
+  if(tid[0]==='T'){ if(S.teams<=1) return '🎄 우리반 트리'; const k=+tid.slice(1)-1, t=TEAMS[k]; return html ? `${teamIcon(k,28)} ${t.n}` : t.n; }
   const u=users[tid.slice(1)]||{};
   return html ? `${avatar(u.a,26)} ${esc(u.n||'친구')}` : `${u.n||'친구'}의 트리`;
 }
@@ -707,7 +712,7 @@ function applyUI(){
   if(S.mode==='solo') tt.innerHTML='🙋 개인 모드';
   else if(S.teams<=1) tt.innerHTML='👥 반 전체';
   else if(isT) tt.innerHTML=`👥 ${S.teams}팀`;
-  else { const t=teamOf(uid); tt.innerHTML = t ? `${TEAMS[t-1].e} ${TEAMS[t-1].n} <u>바꾸기</u>` : '👥 팀을 골라요'; }
+  else { const t=teamOf(uid); tt.innerHTML = t ? `${teamIcon(t-1,24)} ${TEAMS[t-1].n} <u>바꾸기</u>` : '👥 팀을 골라요'; }
   tt.classList.toggle('click', stu && S.mode==='team' && S.teams>1);
   renderPicker();
   if(isT){
@@ -735,7 +740,7 @@ function renderPicker(){
   $('#tpClose').hidden = !!need;
   $('#tpList').innerHTML = Array.from({length:S.teams},(_,i)=>{
     const t=TEAMS[i], mem=Object.values(users).filter(u=>u&&u.n&&u.tm===i+1&&u.on!==false);
-    return `<button data-t="${i+1}" style="--tc:${t.c}" class="${users[uid]&&users[uid].tm===i+1?'on':''}"><b>${t.e}</b><em>${t.n}</em><span>${mem.slice(0,6).map(u=>avatar(u.a,26)).join('')}</span><small>${mem.length}명</small></button>`;
+    return `<button data-t="${i+1}" style="--tc:${t.c}" class="${users[uid]&&users[uid].tm===i+1?'on':''}"><b>${teamIcon(i,64)}</b><em>${t.n}</em><span>${mem.slice(0,6).map(u=>avatar(u.a,26)).join('')}</span><small>${mem.length}명</small></button>`;
   }).join('');
 }
 $('#tpList').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pickerOpen=false; DB.update(P('users/'+uid), {tm:+b.dataset.t}); sfx('ok'); };
@@ -970,6 +975,35 @@ function buildPalettes(){
 }
 buildPalettes();
 
+
+/* ═════════ 귀여운 팀 아이콘 (직접 그린 SVG) ═════════ */
+const TEAM_ICON = [
+  // 루돌프
+  () => `<g stroke="#8a5632" stroke-width="5" stroke-linecap="round" fill="none"><path d="M34 34 C28 24 26 16 30 8 M29 18 L19 14 M31 26 L21 26"/><path d="M66 34 C72 24 74 16 70 8 M71 18 L81 14 M69 26 L79 26"/></g>
+    <ellipse cx="20" cy="46" rx="10" ry="6" fill="#c4844c" transform="rotate(25 20 46)"/><ellipse cx="80" cy="46" rx="10" ry="6" fill="#c4844c" transform="rotate(-25 80 46)"/>
+    <circle cx="50" cy="58" r="30" fill="#c98b52" stroke="#8a5632" stroke-width="3"/><ellipse cx="50" cy="70" rx="16" ry="12" fill="#f1d3b0"/>${fc(50,56,1)}<circle cx="50" cy="68" r="7" fill="#ff3b3b"/><circle cx="52.5" cy="65.5" r="2.2" fill="#fff" opacity=".85"/>`,
+  // 눈사람
+  () => `<circle cx="50" cy="60" r="31" fill="#fff" stroke="#b9cfe4" stroke-width="3"/><path d="M22 50 A28 30 0 0 1 78 50 Z" fill="#ffa53b" stroke="#e5801c" stroke-width="2.5"/>
+    <path d="M52 21 Q60 10 72 14 Q64 24 52 21Z" fill="#43a047"/><rect x="18" y="44" width="64" height="12" rx="6" fill="#fff" stroke="#d6e2ee" stroke-width="2"/>${fc(50,68,1)}<circle cx="50" cy="71" r="2.6" fill="#ff6f86"/>`,
+  // 선물
+  () => `<rect x="17" y="42" width="66" height="48" rx="9" fill="#9b6cf0" stroke="#6b3fc4" stroke-width="3"/><rect x="13" y="32" width="74" height="15" rx="6" fill="#b48cff" stroke="#6b3fc4" stroke-width="3"/>
+    <rect x="45" y="32" width="10" height="58" fill="#ffd84a"/><path d="M50 32 Q32 10 26 22 Q24 32 50 32 Q76 32 74 22 Q68 10 50 32Z" fill="#ffd84a" stroke="#e6a700" stroke-width="2.5"/>${fc(50,68,1)}`,
+  // 종
+  () => STK.bell,
+  // 별
+  () => STK.star,
+  // 쿠키
+  () => `<circle cx="50" cy="52" r="36" fill="#d39556" stroke="#8f5a2b" stroke-width="3.5"/><path d="M24 40 q4 -4 8 0 q4 4 8 0 M60 40 q4 -4 8 0 q4 4 8 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="30" cy="70" r="3" fill="#e53935"/><circle cx="70" cy="70" r="3" fill="#43a047"/><circle cx="50" cy="82" r="3" fill="#1e88e5"/>${fc(50,58,1.1)}`,
+  // 양말
+  () => `<path d="M30 22 H66 V54 Q66 66 77 70 Q94 76 90 89 Q86 99 66 95 L44 89 Q27 84 30 64 Z" fill="#2fbf9f" stroke="#1d8c74" stroke-width="3.5" stroke-linejoin="round"/>
+    <rect x="24" y="10" width="48" height="17" rx="8.5" fill="#fff" stroke="#d6d6d6" stroke-width="2.5"/>${fc(48,52,1)}`,
+  // 촛불
+  () => `<path d="M50 6 Q62 22 50 32 Q38 22 50 6Z" fill="#ffcf3a" stroke="#f29e00" stroke-width="2"/><path d="M50 16 Q55 24 50 29 Q45 24 50 16Z" fill="#fff6b0"/>
+    <rect x="30" y="36" width="40" height="56" rx="10" fill="#ff7aa8" stroke="#d44d7f" stroke-width="3"/><path d="M30 46 Q38 52 42 46 Q46 56 52 46 Q58 54 62 46 Q66 52 70 46" fill="#fff" stroke="none"/>${fc(50,66,1)}`
+];
+function teamIcon(i,size=32){ return `<svg class="ti" viewBox="0 0 100 100" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">${TEAM_ICON[i]()}</svg>`; }
+
 /* ═════════ 무대 배치 (한 개면 크게, 여러 개면 바둑판) ═════════ */
 function layout(){
   const wrap=$('#cells'), ww=wrap.clientWidth, wh=wrap.clientHeight, n=shown.length;
@@ -1160,7 +1194,7 @@ function updateCounts(){
   const teamed = S.mode==='team' && S.teams>1;
   $('#roster').innerHTML = list.sort((a,b)=>(teamed?(teamOf(a[0])||99)-(teamOf(b[0])||99):0)||(a[1].t||0)-(b[1].t||0)).map(([k,u])=>{
     const t=teamed&&teamOf(k);
-    return `<span class="chip ${owners.has(k)?'ok':''} ${u.on===false?'off':''}">${teamed?`<b title="${t?TEAMS[t-1].n:'팀 없음'}">${t?TEAMS[t-1].e:'❔'}</b>`:''}${avatar(u.a,24)} ${esc(u.n)}${owners.has(k)?' ✔':''}</span>`;
+    return `<span class="chip ${owners.has(k)?'ok':''} ${u.on===false?'off':''}">${teamed?`<b title="${t?TEAMS[t-1].n:'팀 없음'}">${t?teamIcon(t-1,22):'❔'}</b>`:''}${avatar(u.a,24)} ${esc(u.n)}${owners.has(k)?' ✔':''}</span>`;
   }).join('') || '<span class="small">아직 들어온 친구가 없어요</span>';
 }
 
