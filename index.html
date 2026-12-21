@@ -790,16 +790,16 @@ function makeStage(tid){
   return st;
 }
 function tierPath(top,bot,hw,n){
-  let d=`M640 ${top} Q${640+hw*0.42} ${top+(bot-top)*0.55} ${640+hw} ${bot}`;
+  let d=`M640 ${top} Q${640+hw*0.5} ${top+(bot-top)*0.55} ${640+hw} ${bot}`;
   const w=2*hw/n;
   for(let k=0;k<n;k++){ const x0=640+hw-k*w; d+=` Q${(x0-w/2).toFixed(1)} ${bot+34} ${(x0-w).toFixed(1)} ${bot}`; }
-  return d+` Q${640-hw*0.42} ${top+(bot-top)*0.55} 640 ${top} Z`;
+  return d+` Q${640-hw*0.5} ${top+(bot-top)*0.55} 640 ${top} Z`;
 }
 function buildTree(st){
   const s=st.svg, rnd=Math.random;
   const tiers=[[66,214,128,4],[140,318,192,5],[234,438,254,6],[340,566,318,7],[458,700,380,8]];
   // 층 옆선(곡선)에서 y 높이의 가로 반폭
-  const edgeAt=(top,bot,hw,y)=>{ let lo=0,hi=1; const cy=top+(bot-top)*0.55; for(let k=0;k<30;k++){ const t=(lo+hi)/2, yy=(1-t)*(1-t)*top+2*(1-t)*t*cy+t*t*bot; if(yy<y) lo=t; else hi=t; } const t=(lo+hi)/2; return 2*(1-t)*t*hw*0.42+t*t*hw; };
+  const edgeAt=(top,bot,hw,y)=>{ let lo=0,hi=1; const cy=top+(bot-top)*0.55; for(let k=0;k<30;k++){ const t=(lo+hi)/2, yy=(1-t)*(1-t)*top+2*(1-t)*t*cy+t*t*bot; if(yy<y) lo=t; else hi=t; } const t=(lo+hi)/2; return 2*(1-t)*t*hw*0.5+t*t*hw; };
   let stars=''; for(let i=0;i<80;i++) stars+=`<circle cx="${rnd()*W|0}" cy="${rnd()*480|0}" r="${(rnd()*2+.8).toFixed(1)}" fill="#fff" opacity="${(rnd()*.5+.5).toFixed(2)}"/>`;
   // 돌담
   // 제주 돌담 (검은 현무암 + 위에 쌓인 눈)
@@ -822,8 +822,8 @@ function buildTree(st){
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa9e2"/><stop offset=".75" stop-color="#cfe6fa"/><stop offset="1" stop-color="#f4e9d8"/></linearGradient>
     <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1440"/><stop offset="1" stop-color="#2b3f82"/></linearGradient>
-    <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#4fc183"/><stop class="tg2" offset="1" stop-color="#2f9a60"/></linearGradient>
-    <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop class="mt1" offset="0" stop-color="#6e86ac"/><stop class="mt2" offset="1" stop-color="#9fb4d2"/></linearGradient>
+    <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#55c68b"/><stop class="tg2" offset="1" stop-color="#34a266"/></linearGradient>
+    <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop class="mt1" offset="0" stop-color="#93abcd"/><stop class="mt2" offset="1" stop-color="#bccde4"/></linearGradient>
     <filter id="halo" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
     <radialGradient id="starGlow"><stop offset="0" stop-color="#fff7d6" stop-opacity=".6"/><stop offset=".3" stop-color="#ffefb8" stop-opacity=".28"/><stop offset=".65" stop-color="#ffe8a0" stop-opacity=".08"/><stop offset="1" stop-color="#ffe8a0" stop-opacity="0"/></radialGradient>
     <radialGradient id="moonGlow"><stop offset=".45" stop-color="#fff4c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff4c2" stop-opacity="0"/></radialGradient>
@@ -842,15 +842,10 @@ function buildTree(st){
   <g class="starsG" opacity="0">${stars}</g>
 
   <!-- 한라산: 넓게 퍼진 완만한 산, 평평한 꼭대기(백록담)에 쌓인 눈 -->
-  <path d="M-120 640 C110 540 320 370 492 280 Q540 258 584 252 L600 248 Q640 258 680 248 L696 252 Q740 258 788 280 C960 370 1170 540 1400 640 Z" fill="url(#mt)"/>
-  <path d="M640 256 L680 248 L696 252 Q740 258 788 280 C960 370 1170 540 1400 640 L780 640 C760 520 700 380 640 256 Z" fill="#4c628a" opacity=".42"/>
-  <path d="M-120 640 C110 540 320 370 492 280 Q540 258 584 252 L600 248 L640 256 C560 360 380 500 200 640 Z" fill="#c9d8ee" opacity=".35"/>
-  <g fill="none" stroke-linecap="round">
-    <path d="M556 300 Q460 410 350 540 M598 304 Q556 420 500 600 M704 304 Q764 420 846 590 M744 298 Q856 400 990 540 M660 306 Q682 430 702 620" stroke="#5a7099" stroke-width="5" opacity=".35"/>
-    <path d="M524 302 Q424 410 290 540 M622 306 Q602 430 590 600" stroke="#dbe6f5" stroke-width="3" opacity=".35"/>
-  </g>
-  <path d="M452 306 Q510 268 584 252 L600 248 Q640 258 680 248 L696 252 Q770 268 828 306 Q812 318 798 312 Q790 336 772 326 Q760 352 742 336 Q728 362 708 342 Q692 368 672 346 Q656 370 640 348 Q622 370 606 346 Q588 366 572 340 Q554 360 540 334 Q522 350 510 326 Q494 336 484 318 Q468 322 452 306 Z" fill="#ffffff"/>
-  <path d="M520 290 Q580 268 640 270 Q700 268 760 290" stroke="#e2ebf6" stroke-width="3" fill="none" opacity=".9"/>
+  <path d="M-120 650 C110 560 330 410 500 330 Q544 310 586 305 L600 302 Q640 310 680 302 L694 305 Q736 310 780 330 C950 410 1170 560 1400 650 Z" fill="url(#mt)"/>
+  <path d="M640 310 L680 302 L694 305 Q736 310 780 330 C950 410 1170 560 1400 650 L780 650 C760 540 700 420 640 310 Z" fill="#6a80a6" opacity=".22"/>
+  <path d="M-120 650 C110 560 330 410 500 330 Q544 310 586 305 L600 302 L640 310 C560 400 380 520 200 650 Z" fill="#ffffff" opacity=".18"/>
+  <path d="M462 352 Q516 318 586 305 L600 302 Q640 310 680 302 L694 305 Q764 318 818 352 Q802 362 790 356 Q780 378 764 368 Q750 392 734 376 Q720 398 702 382 Q688 402 670 386 Q654 404 640 386 Q624 404 610 386 Q592 402 578 382 Q560 398 546 376 Q530 392 516 368 Q500 378 490 356 Q476 362 462 352 Z" fill="#ffffff"/>
   <path d="M-40 650 Q120 548 330 572 Q420 584 470 640 V800 H-40Z" fill="#e4edf7"/>
   <path d="M1320 650 Q1160 552 960 574 Q870 586 820 640 V800 H1320Z" fill="#e4edf7"/>
   <path d="M-20 650 Q300 580 640 612 Q980 580 1300 650 V800 H-20Z" fill="#eef4fb"/>
@@ -930,9 +925,9 @@ function nightify(st){
   const on=lightsOn, s=st.svg, q=c=>s.querySelector(c), op=(c,v)=>q(c).setAttribute('opacity',v);
   op('.nightRect', on?.95:0); op('.starsG', on?1:0); op('.moon', on?1:0); op('.dimRect', on?.42:0);
   op('.halosG', on?1:0); op('.starHalo', on?1:0); op('.smEyes', on?0:1); op('.smHappy', on?1:0);
-  q('.tg1').setAttribute('stop-color', on?'#3f9f6c':'#4fc183'); q('.tg2').setAttribute('stop-color', on?'#1d5f3f':'#2f9a60');
+  q('.tg1').setAttribute('stop-color', on?'#3f9f6c':'#55c68b'); q('.tg2').setAttribute('stop-color', on?'#1d5f3f':'#34a266');
   const sp=q('.starP'); sp.setAttribute('fill', on?'url(#starFill)':'url(#starSilver)'); sp.setAttribute('stroke', on?'#f2ae00':'#aeb9c6');
-  q('.mt1').setAttribute('stop-color', on?'#4a5a8e':'#6e86ac'); q('.mt2').setAttribute('stop-color', on?'#7383b4':'#9fb4d2');
+  q('.mt1').setAttribute('stop-color', on?'#4a5a8e':'#93abcd'); q('.mt2').setAttribute('stop-color', on?'#7383b4':'#bccde4');
   s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#123f2c':'#1f6b45'));
   
   s.classList.toggle('lit', on);
