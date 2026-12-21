@@ -113,7 +113,7 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .cell{position:absolute}
 .cell .stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px #0006}
 .cell .tsvg,.cell .orns,.cell .curs{position:absolute;inset:0}
-.tsvg .bulbsG circle,.tsvg .halosG circle{transition:opacity .9s ease-in-out}
+.tsvg .bulbsG circle,.tsvg .halosG circle{transition:opacity .45s ease-in-out,r .45s ease-in-out}
 .tsvg .star{transform-box:fill-box;transform-origin:50% 55%;animation:starBob 2.6s ease-in-out infinite}
 @keyframes starBob{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.09)}}
 .tsvg.lit .star{animation-duration:1.6s}
@@ -906,10 +906,16 @@ function starPts(cx,cy,R,r){ let p=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2
 function paintBulbs(){
   Object.values(stages).forEach(st=>st.bulbs.forEach(b=>{
     if(lightsOn){
-      const v=(.45+Math.random()*.55).toFixed(2);   // 은은하게 반짝
-      b.setAttribute('fill', b.dataset.c); b.style.opacity=v; b.removeAttribute('stroke');
-      b._halo.style.opacity=v; b._core.style.opacity=(v*.9).toFixed(2);
-    } else { b.setAttribute('fill','#fffbe6'); b.style.opacity=.95; b.removeAttribute('stroke'); b._core.style.opacity=0; }
+      // 밝기 0.2~1 사이로 반짝, 밝을수록 전구와 빛도 커져요
+      const v = Math.random()<.3 ? .2+Math.random()*.2 : .65+Math.random()*.35;
+      b.setAttribute('fill', b.dataset.c); b.removeAttribute('stroke');
+      b.style.opacity=v.toFixed(2); b.style.r=(3.6+3.6*v).toFixed(1)+'px';
+      b._halo.style.opacity=v.toFixed(2); b._halo.style.r=(6+9*v).toFixed(1)+'px';
+      b._core.style.opacity=(v*.9).toFixed(2); b._core.style.r=(1.4+2*v).toFixed(1)+'px';
+    } else {
+      b.setAttribute('fill','#fffbe6'); b.style.opacity=.95; b.removeAttribute('stroke'); b.style.r='6px';
+      b._core.style.opacity=0;
+    }
   }));
 }
 function nightify(st){
@@ -930,7 +936,7 @@ function setLights(on, instant){
 function applyNight(on){
   lightsOn=on; Object.values(stages).forEach(nightify);
   clearInterval(bulbTimer); paintBulbs();
-  if(on) bulbTimer=setInterval(paintBulbs, 1000);
+  if(on) bulbTimer=setInterval(paintBulbs, 700);
   renderOrns();
   if(on && isT && MUS.auto && !MUS.playing) playSong(MUS.idx);
 }
