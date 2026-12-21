@@ -832,16 +832,16 @@ function makeStage(tid){
   return st;
 }
 function tierPath(top,bot,hw,n){
-  let d=`M640 ${top} Q${640+hw*0.5} ${top+(bot-top)*0.55} ${640+hw} ${bot}`;
+  let d=`M640 ${top} Q${640+hw*0.34} ${top+(bot-top)*0.62} ${640+hw} ${bot}`;
   const w=2*hw/n;
   for(let k=0;k<n;k++){ const x0=640+hw-k*w; d+=` Q${(x0-w/2).toFixed(1)} ${bot+34} ${(x0-w).toFixed(1)} ${bot}`; }
-  return d+` Q${640-hw*0.5} ${top+(bot-top)*0.55} 640 ${top} Z`;
+  return d+` Q${640-hw*0.34} ${top+(bot-top)*0.62} 640 ${top} Z`;
 }
 function buildTree(st){
   const s=st.svg, rnd=Math.random;
-  const tiers=[[60,198,124,4],[126,312,190,5],[222,436,254,6],[334,570,320,7],[460,708,384,8]];
+  const tiers=[[70,186,138,4],[134,306,212,5],[232,434,286,6],[346,572,356,7],[476,712,424,8]];
   // 층 옆선(곡선)에서 y 높이의 가로 반폭
-  const edgeAt=(top,bot,hw,y)=>{ let lo=0,hi=1; const cy=top+(bot-top)*0.55; for(let k=0;k<30;k++){ const t=(lo+hi)/2, yy=(1-t)*(1-t)*top+2*(1-t)*t*cy+t*t*bot; if(yy<y) lo=t; else hi=t; } const t=(lo+hi)/2; return 2*(1-t)*t*hw*0.5+t*t*hw; };
+  const edgeAt=(top,bot,hw,y)=>{ let lo=0,hi=1; const cy=top+(bot-top)*0.62; for(let k=0;k<30;k++){ const t=(lo+hi)/2, yy=(1-t)*(1-t)*top+2*(1-t)*t*cy+t*t*bot; if(yy<y) lo=t; else hi=t; } const t=(lo+hi)/2; return 2*(1-t)*t*hw*0.34+t*t*hw; };
   let stars=''; for(let i=0;i<80;i++) stars+=`<circle cx="${rnd()*W|0}" cy="${rnd()*480|0}" r="${(rnd()*2+.8).toFixed(1)}" fill="#fff" opacity="${(rnd()*.5+.5).toFixed(2)}"/>`;
   // 돌담
   // 제주 돌담 (검은 현무암 + 위에 쌓인 눈)
@@ -935,8 +935,8 @@ function buildTree(st){
     <path d="M-34 718 H34 M-32 730 H32" stroke="#d9a44a" stroke-width="2" stroke-dasharray="5 4"/>
     </g>
   </g>
-  <circle class="starHalo" cx="640" cy="76" r="180" fill="url(#starGlow)" opacity="0"/>
-  <g class="star"><polygon class="starP" points="${starPts(640,76,44,22)}" fill="url(#starSilver)" stroke="#aeb9c6" stroke-width="4" stroke-linejoin="round"/></g>
+  <circle class="starHalo" cx="640" cy="52" r="180" fill="url(#starGlow)" opacity="0"/>
+  <g class="star"><polygon class="starP" points="${starPts(640,52,44,22)}" fill="url(#starSilver)" stroke="#aeb9c6" stroke-width="4" stroke-linejoin="round"/></g>
   <text class="svgTitle" x="24" y="${H-22}" font-family="Jua, sans-serif" font-size="26" fill="#6b8a9e"></text>`;
   st.title=s.querySelector('.svgTitle');
   const bg=s.querySelector('.bulbsG'), hg=s.querySelector('.halosG');
