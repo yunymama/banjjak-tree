@@ -366,9 +366,11 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
     </div>
     <div class="row" id="tTeamRow"><label>팀 수</label><select class="inp code" id="tTeams" style="letter-spacing:0;width:170px">
       <option value="1">반 전체 1개</option><option value="2">2팀</option><option value="3">3팀</option><option value="4" selected>4팀</option><option value="5">5팀</option><option value="6">6팀</option><option value="8">8팀</option></select></div>
-    <div class="row"><label>비밀번호</label><input class="inp code" id="tPin" type="password" maxlength="12"></div>
+    <div class="row" id="tPinRow"><label>비밀번호</label><input class="inp code" id="tPin" type="password" maxlength="12"></div>
+    <p class="small" id="tWho" hidden></p>
     <p class="small" style="margin-bottom:14px">학생들은 이 반 코드를 입력해 들어와요.</p>
     <button class="big" id="tGo">시작</button>
+    <button class="sub" id="tOut" hidden>다른 Google 계정으로 로그인</button>
     <button class="sub" id="tCancel">닫기</button>
   </div>
 </div>
@@ -376,6 +378,7 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 <!-- 선생님 메뉴 -->
 <aside id="panel" hidden>
   <h3>선생님 메뉴 <button id="tX">✕</button></h3>
+  <p class="small" id="tAcct" hidden></p>
   <div class="seg" id="pMode"><button data-m="solo">🙋 개인 모드</button><button data-m="team">👥 팀 모드</button></div>
   <div class="lim" id="pTeamsRow">팀 수 <span id="pTeams"></span></div>
   <button class="pb" id="tShuffle">🎲 팀 자동으로 나누기</button>
@@ -429,7 +432,8 @@ const FIREBASE_CONFIG = {   // 교실 모드 (mjg-typing 프로젝트의 Realtim
   messagingSenderId: "846884302114",
   appId: "1:846884302114:web:4cedcf631da1360ff9897b"
 };
-const TEACHER_PIN = '1225';     // 선생님 메뉴 비밀번호
+const ADMIN_EMAILS = ['yunymama@gmail.com'];   // 선생님(관리자) Google 계정 — 여러 개 넣을 수 있어요
+const TEACHER_PIN = '1225';     // Firebase 없이 체험 모드로 쓸 때만 쓰는 비밀번호
 const W = 1280, H = 800, BASE = 92;
 const DEFAULT_STATE = {phase:'draw', lights:0, frz:false, cur:false, lim:10, rs:0, mode:'team', teams:1};
 
@@ -539,18 +543,20 @@ function makeFireDB(){
   };
 }
 const loadScript = src => new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
-let DB;
-async function initDB(){
-  if(DB) return;
+let DB, dbP;
+function initDB(){ return dbP || (dbP = (async()=>{
   if(FIREBASE_CONFIG){
     try{
       await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
       await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js');
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
       DB = makeFireDB(); return;
     }catch(e){ alert('인터넷 연결을 확인해 주세요. 체험 모드로 시작해요.'); }
   }
   DB = makeLocalDB();
-}
+})()); }
+const isAdmin = u => !!u && ADMIN_EMAILS.map(x=>x.toLowerCase()).includes((u.email||'').toLowerCase());
+const authUser = () => new Promise(res=>{ const un=firebase.auth().onAuthStateChanged(u=>{ un(); res(u); }); });
 
 /* ═════════ 상태 ═════════ */
 const TEAMS=[{e:'🦌',n:'루돌프팀',c:'#d64541'},{e:'⛄',n:'눈사람팀',c:'#2e86c1'},{e:'🎁',n:'선물팀',c:'#8e44ad'},{e:'🔔',n:'종소리팀',c:'#d4a017'},
@@ -593,16 +599,45 @@ $('#gGo').onclick = () => { $('#guide').hidden=true; $('#who').hidden=false; $('
 $('#gBack').onclick = () => { $('#guide').hidden=false; $('#who').hidden=true; };
 $('#nm').onkeydown = e => { if(e.key==='Enter' && !$('#go').disabled) $('#go').click(); };
 $('#go').onclick = () => { me.n=$('#nm').value.trim(); enter(cleanRoom($('#room').value), false); };
-$('#homeT').onclick = () => { $('#tRoom').value = cleanRoom(localStorage.getItem('xtree-room')) || String(1000+Math.floor(Math.random()*9000)); $('#tPin').value=''; $('#tModal').hidden=false; $('#tPin').focus(); };
+const useGoogle = !!FIREBASE_CONFIG;
+async function refreshWho(){
+  if(!useGoogle) return;
+  await initDB(); if(DB.mode!=='firebase'){ $('#tPinRow').hidden=false; return; }
+  const u=await authUser();
+  $('#tWho').hidden=false; $('#tOut').hidden=!u;
+  $('#tWho').innerHTML = u ? `로그인: <b>${esc(u.email||'')}</b> ${isAdmin(u)?'✅':'(선생님 계정이 아니에요)'}` : '선생님 Google 계정으로 로그인해요.';
+  $('#tGo').textContent = isAdmin(u) ? '시작' : '🔐 Google 계정으로 로그인';
+}
+$('#homeT').onclick = () => {
+  $('#tRoom').value = cleanRoom(localStorage.getItem('xtree-room')) || String(1000+Math.floor(Math.random()*9000));
+  $('#tPin').value=''; $('#tPinRow').hidden=useGoogle; $('#tModal').hidden=false;
+  if(useGoogle){ $('#tGo').textContent='⏳ 준비 중…'; refreshWho(); } else $('#tPin').focus();
+};
+$('#tOut').onclick = async () => { await firebase.auth().signOut(); refreshWho(); };
 $('#tCancel').onclick = () => $('#tModal').hidden=true;
 $('#tPin').onkeydown = e => { if(e.key==='Enter') $('#tGo').click(); };
 let tMode='team';
 $('#tModes').onclick = e => { const b=e.target.closest('button'); if(!b) return; tMode=b.dataset.m;
   document.querySelectorAll('#tModes button').forEach(x=>x.classList.toggle('on',x===b)); $('#tTeamRow').hidden = tMode!=='team'; };
 $('#tGo').onclick = () => {
-  if($('#tPin').value !== TEACHER_PIN){ toast('비밀번호가 달라요'); return; }
   const r=cleanRoom($('#tRoom').value); if(!r){ toast('반 코드를 써 주세요'); return; }
-  $('#tModal').hidden=true; enter(r, true, {mode:tMode, teams: tMode==='team' ? +$('#tTeams').value : S.teams});
+  const go = () => { $('#tModal').hidden=true; enter(r, true, {mode:tMode, teams: tMode==='team' ? +$('#tTeams').value : S.teams}); };
+  if(!useGoogle || (DB && DB.mode!=='firebase')){
+    if($('#tPin').value !== TEACHER_PIN){ toast('비밀번호가 달라요'); return; }
+    return go();
+  }
+  if(!DB){ toast('잠깐만요, 준비 중이에요'); return; }
+  const auth=firebase.auth(), cur=auth.currentUser;
+  if(isAdmin(cur)) return go();
+  // 팝업은 클릭하자마자 열어야 막히지 않아요
+  const pv=new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({prompt:'select_account'});
+  auth.signInWithPopup(pv).then(res=>{
+    if(isAdmin(res.user)){ toast('👩‍🏫 선생님으로 로그인했어요'); go(); }
+    else { toast('선생님 계정이 아니에요'); auth.signOut(); refreshWho(); }
+  }).catch(e=>{
+    if(e && e.code==='auth/unauthorized-domain') alert('이 주소는 Firebase 로그인 허용 도메인에 없어요.\nFirebase 콘솔 → Authentication → 설정 → 승인된 도메인에 '+location.hostname+' 을(를) 추가해 주세요.');
+    else if(e && e.code!=='auth/popup-closed-by-user' && e.code!=='auth/cancelled-popup-request') toast('로그인하지 못했어요: '+(e.code||e.message));
+  });
 };
 
 async function enter(room, teacher, init){
@@ -628,6 +663,7 @@ async function enter(room, teacher, init){
   DB.watch(P('orns'), v=>{ orns=v||{}; renderOrns(); });
   DB.watch(P('cursors'), v=>{ curs=v||{}; renderCurs(); });
   if(isT) showPanel(true);
+  if(isT && DB.mode==='firebase'){ const u=firebase.auth().currentUser; if(u){ $('#tAcct').hidden=false; $('#tAcct').innerHTML=`👩‍🏫 ${esc(u.email)} · <a href="#" id="tLogout">로그아웃</a>`; $('#tLogout').onclick=async ev=>{ ev.preventDefault(); stopMusic(); await firebase.auth().signOut(); location.reload(); }; } }
 }
 
 /* ═════════ 상태 반영 ═════════ */
