@@ -857,8 +857,8 @@ function buildTree(st){
   // 나뭇잎 결
   // 솔잎 결: 가운데에서 바깥쪽 아래로 비스듬한 짧은 선
   const tex=tiers.map(([top,bot,hw])=>{ let t=''; const N=Math.round(hw/20);
-    for(let i=0;i<N;i++){ const f=0.3+rnd()*0.68, y=top+(bot-top)*f, half=edgeAt(top,bot,hw,y)*0.85, x=640+(rnd()*2-1)*half, d=x<640?-1:1, L=14+rnd()*12;
-      const light=rnd()<.45; t+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} l${(d*L*0.45).toFixed(1)} ${L.toFixed(1)}" stroke="${light?'#a8ecc4':'#164f33'}" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="${light?.2:.24}"/>`; }
+    for(let i=0;i<N;i++){ const f=0.3+rnd()*0.6, y=top+(bot-top)*f, half=edgeAt(top,bot,hw,y)*0.78, x=640+(rnd()*2-1)*half, d=x<640?-1:1, L=14+rnd()*12;
+      const light=rnd()<.45; t+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} l${(d*L*0.45).toFixed(1)} ${L.toFixed(1)}" stroke="${light?'#6fbf8f':'#0f3f27'}" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="${light?.22:.36}"/>`; }
     return t; });
   s.innerHTML = `
   <defs>
@@ -897,7 +897,7 @@ function buildTree(st){
   <rect class="dimRect" width="${W}" height="${H}" fill="#070c2c" opacity="0"/>
   <g class="moon" opacity="0"><circle cx="1150" cy="135" r="46" fill="#fff1bd" mask="url(#moonCut)"/></g>
   <path d="M606 650 H674 L684 752 Q640 760 596 752 Z" fill="#8a5632" stroke="#5e3a20" stroke-width="3"/>
-  ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const p=tierPath(top,bot,hw,n); return `<path class="tshadow" d="${p}" fill="#2a8155" opacity=".45" transform="translate(0 4)"/><path d="${p}" fill="url(#tg)" stroke="#23774a" stroke-width="2"/><path d="${p}" fill="url(#tShade)"/>${tex[tiers.length-1-i]}`; }).join('')}
+  ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const p=tierPath(top,bot,hw,n); return `<path class="tshadow" d="${p}" fill="#2a8155" opacity=".45" transform="translate(0 4)"/><path d="${p}" fill="url(#tg)"/><path d="${p}" fill="url(#tShade)"/>${tex[tiers.length-1-i]}`; }).join('')}
   ${tiers.map(([top,bot,hw])=>{ const y=bot-46, w=edgeAt(top,bot,hw,y)*1.1; return `<path class="gar" d="M${(640-w).toFixed(1)} ${y} Q640 ${y+46} ${(640+w).toFixed(1)} ${y}" fill="none" stroke="#1f3a2c" stroke-width="2.2" opacity=".9"/>`; }).join('')}
   <g class="halosG" filter="url(#halo)" opacity="0"></g>
   <g class="bulbsG"></g>
