@@ -102,9 +102,9 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .snowfx,.snowfx::before,.snowfx::after{position:absolute;inset:0;pointer-events:none}
 .snowfx{display:none}
 .tsvg.lit + .snowfx{display:block;animation-play-state:running}
-.snowfx{opacity:.85;background-image:radial-gradient(3.1px 3.1px at 74px 21px,#fff 60%,transparent 72%),radial-gradient(2.7px 2.7px at 108px 97px,#ffffffcc 60%,transparent 72%),radial-gradient(2.4px 2.4px at 185px 49px,#ffffffe6 60%,transparent 72%);background-size:220px 200px;animation:snow1 36s linear infinite}
-.snowfx::before{content:'';opacity:.9;background-image:radial-gradient(4.2px 4.2px at 113px 232px,#fff 60%,transparent 72%),radial-gradient(3.7px 3.7px at 255px 215px,#fff 60%,transparent 72%);background-size:340px 280px;animation:snow2 46s linear infinite}
-.snowfx::after{content:'';opacity:.65;filter:blur(1px);background-image:radial-gradient(7.3px 7.3px at 375px 220px,#ffffffe6 40%,transparent 72%),radial-gradient(7.9px 7.9px at 105px 400px,#fff 40%,transparent 72%);background-size:480px 400px;animation:snow3 60s linear infinite}
+.snowfx{opacity:.85;background-image:radial-gradient(1.4px 1.4px at 3px 120px,#fff 60%,transparent 72%),radial-gradient(2.2px 2.2px at 195px 100px,#fff 60%,transparent 72%),radial-gradient(3.4px 3.4px at 175px 11px,#fff 60%,transparent 72%);background-size:220px 200px;animation:snow1 36s linear infinite}
+.snowfx::before{content:'';opacity:.9;background-image:radial-gradient(3.0px 3.0px at 57px 274px,#fff 60%,transparent 72%),radial-gradient(5.8px 5.8px at 71px 75px,#ffffffcc 60%,transparent 72%);background-size:340px 280px;animation:snow2 46s linear infinite}
+.snowfx::after{content:'';opacity:.65;filter:blur(1px);background-image:radial-gradient(7.0px 7.0px at 16px 339px,#fff 40%,transparent 72%),radial-gradient(12.0px 12.0px at 69px 118px,#ffffffcc 40%,transparent 72%);background-size:480px 400px;animation:snow3 60s linear infinite}
 @keyframes snow1{from{background-position:0 0}to{background-position:220px 1000px}}
 @keyframes snow2{from{background-position:0 0}to{background-position:-340px 840px}}
 @keyframes snow3{from{background-position:0 0}to{background-position:480px 800px}}
@@ -234,8 +234,9 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 #ice b{font-size:140px;line-height:1}
 #ice p{font-family:'Jua';font-size:72px;margin:10px 0 0;color:#0b4f84}
 #ice small{font-family:'Jua';font-size:30px;color:#0b4f84}
-#cd{background:#000a;z-index:400;font-family:'Jua';color:#fff6b0;font-size:200px;text-shadow:0 0 40px #ffd54f}
-#cd span{animation:cdz .8s ease-out}
+#cd{background:#0007;z-index:400;font-family:'Jua';color:#fff6b0;font-size:200px;text-shadow:0 0 40px #ffd54f}
+#cd span{display:inline-block;animation:cdz .8s ease-out}
+#cd .cdn{position:absolute;transform:translate(-50%,-50%);line-height:1}
 @keyframes cdz{from{transform:scale(2.4);opacity:0}to{transform:scale(1);opacity:1}}
 
 #panel{position:fixed;right:0;top:56px;bottom:0;width:300px;background:var(--card);z-index:300;padding:16px;overflow:auto;box-shadow:-8px 0 30px #0004;display:flex;flex-direction:column;gap:8px}
@@ -837,15 +838,16 @@ function buildTree(st){
   <rect class="nightRect" width="${W}" height="${H}" fill="url(#nsky)" opacity="0"/>
   <g class="starsG" opacity="0">${stars}</g>
 
-  <!-- 한라산: 넓게 퍼진 완만한 산, 평평한 꼭대기(백록담) -->
-  <path d="M-120 640 C120 560 330 430 500 362 Q545 344 585 340 L600 336 Q640 346 680 336 L695 340 Q735 344 780 362 C950 430 1160 560 1400 640 Z" fill="url(#mt)"/>
-  <path d="M640 342 L680 336 L695 340 Q735 344 780 362 C950 430 1160 560 1400 640 L780 640 C760 560 700 450 640 342 Z" fill="#4c628a" opacity=".42"/>
-  <path d="M-120 640 C120 560 330 430 500 362 Q545 344 585 340 L600 336 L640 342 C560 420 380 520 200 640 Z" fill="#c9d8ee" opacity=".35"/>
+  <!-- 한라산: 넓게 퍼진 완만한 산, 평평한 꼭대기(백록담)에 쌓인 눈 -->
+  <path d="M-120 640 C110 540 320 370 492 280 Q540 258 584 252 L600 248 Q640 258 680 248 L696 252 Q740 258 788 280 C960 370 1170 540 1400 640 Z" fill="url(#mt)"/>
+  <path d="M640 256 L680 248 L696 252 Q740 258 788 280 C960 370 1170 540 1400 640 L780 640 C760 520 700 380 640 256 Z" fill="#4c628a" opacity=".42"/>
+  <path d="M-120 640 C110 540 320 370 492 280 Q540 258 584 252 L600 248 L640 256 C560 360 380 500 200 640 Z" fill="#c9d8ee" opacity=".35"/>
   <g fill="none" stroke-linecap="round">
-    <path d="M560 370 Q470 470 360 560 M600 372 Q560 470 500 600 M700 372 Q760 470 840 590 M740 368 Q850 460 980 560 M660 374 Q680 470 700 620" stroke="#5a7099" stroke-width="5" opacity=".35"/>
-    <path d="M530 372 Q430 470 300 560 M620 376 Q600 470 590 600" stroke="#dbe6f5" stroke-width="3" opacity=".35"/>
+    <path d="M556 300 Q460 410 350 540 M598 304 Q556 420 500 600 M704 304 Q764 420 846 590 M744 298 Q856 400 990 540 M660 306 Q682 430 702 620" stroke="#5a7099" stroke-width="5" opacity=".35"/>
+    <path d="M524 302 Q424 410 290 540 M622 306 Q602 430 590 600" stroke="#dbe6f5" stroke-width="3" opacity=".35"/>
   </g>
-  <path d="M500 362 Q545 344 585 340 L600 336 Q640 346 680 336 L695 340 Q735 344 780 362 Q752 376 736 368 Q716 384 694 370 Q672 388 652 372 Q630 390 610 372 Q588 388 568 370 Q546 384 528 370 Q512 376 500 362 Z" fill="#fff"/>
+  <path d="M452 306 Q510 268 584 252 L600 248 Q640 258 680 248 L696 252 Q770 268 828 306 Q812 318 798 312 Q790 336 772 326 Q760 352 742 336 Q728 362 708 342 Q692 368 672 346 Q656 370 640 348 Q622 370 606 346 Q588 366 572 340 Q554 360 540 334 Q522 350 510 326 Q494 336 484 318 Q468 322 452 306 Z" fill="#ffffff"/>
+  <path d="M520 290 Q580 268 640 270 Q700 268 760 290" stroke="#e2ebf6" stroke-width="3" fill="none" opacity=".9"/>
   <path d="M-40 650 Q120 548 330 572 Q420 584 470 640 V800 H-40Z" fill="#e4edf7"/>
   <path d="M1320 650 Q1160 552 960 574 Q870 586 820 640 V800 H1320Z" fill="#e4edf7"/>
   <path d="M-20 650 Q300 580 640 612 Q980 580 1300 650 V800 H-20Z" fill="#eef4fb"/>
@@ -944,10 +946,14 @@ function applyNight(on){
   if(on && isT && MUS.auto && !MUS.playing) playSong(MUS.idx);
 }
 function countdown(done){
-  const cd=$('#cd'); cd.hidden=false; let n=3;
+  const cd=$('#cd'); cd.hidden=false; let n=4;
+  // 트리 가운데 위치 (보이는 트리가 여러 개면 화면 가운데)
+  const sts=shown.map(t=>stages[t]).filter(Boolean); let cx=innerWidth/2, cy=innerHeight/2;
+  if(sts.length===1){ const r=sts[0].root.getBoundingClientRect(); cx=r.left+r.width*0.5; cy=r.top+r.height*0.5; }
+  const put=html=>cd.innerHTML=`<div class="cdn" style="left:${cx}px;top:${cy}px">${html}</div>`;
   const step=()=>{
-    if(n>0){ cd.innerHTML=`<span>${n}</span>`; sfx('tick'); n--; setTimeout(step,800); }
-    else { cd.innerHTML='<span style="font-size:150px">반짝! ✨</span>'; sfx('shine'); done(); setTimeout(()=>cd.hidden=true,900); }
+    if(n>0){ put(`<span>${n}</span>`); sfx('tick'); n--; setTimeout(step,800); }
+    else { put('<span style="font-size:130px;white-space:nowrap">반짝! ✨</span>'); sfx('shine'); done(); setTimeout(()=>cd.hidden=true,900); }
   };
   step();
 }
@@ -1086,7 +1092,8 @@ function place(el,o){
   el.style.left=o.x+'px'; el.style.top=o.y+'px'; el.style.zIndex=o.z||1;
   el.style.transform=`translate(-50%,-50%) rotate(${o.r||0}deg) scale(${o.s||1})`;
   const im=el.firstChild;
-  im.style.filter=`${ornFilter(o.h)} ${lightsOn?'drop-shadow(0 0 8px rgba(255,236,150,.95))':'drop-shadow(0 3px 3px rgba(0,0,0,.25))'}`;
+  const noGlow = imgs[el.dataset.id]==='stk:snow';
+  im.style.filter=`${ornFilter(o.h)} ${lightsOn&&!noGlow?'drop-shadow(0 0 8px rgba(255,236,150,.95))':'drop-shadow(0 3px 3px rgba(0,0,0,.25))'}`;
   el.classList.toggle('tw', !!o.tw);
   el.classList.toggle('mine', canEdit(o));
   el.classList.toggle('sel', sel===el.dataset.id);
@@ -1442,7 +1449,7 @@ async function treeCanvas(tid){
     const k=BASE/Math.max(im.width,im.height), w=im.width*k, h=im.height*k;
     x.save(); x.translate(o.x,o.y); x.rotate((o.r||0)*Math.PI/180); x.scale(o.s||1,o.s||1);
     if(o.h) x.filter=ornFilter(o.h);
-    if(lightsOn){ x.shadowColor='rgba(255,236,150,.95)'; x.shadowBlur=16; }
+    if(lightsOn && imgs[id]!=='stk:snow'){ x.shadowColor='rgba(255,236,150,.95)'; x.shadowBlur=16; }
     x.drawImage(im,-w/2,-h/2,w,h); x.restore();
   }
   return cv;
