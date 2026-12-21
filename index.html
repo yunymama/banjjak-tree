@@ -234,7 +234,7 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 #ice b{font-size:140px;line-height:1}
 #ice p{font-family:'Jua';font-size:72px;margin:10px 0 0;color:#0b4f84}
 #ice small{font-family:'Jua';font-size:30px;color:#0b4f84}
-#cd{background:#0007;z-index:400;font-family:'Jua';color:#fff6b0;font-size:200px;text-shadow:0 0 40px #ffd54f}
+#cd{background:#0007;z-index:400;font-family:'Jua';color:#fff6b0;font-size:300px;text-shadow:0 0 40px #ffd54f}
 #cd span{display:inline-block;animation:cdz .8s ease-out}
 #cd .cdn{position:absolute;transform:translate(-50%,-50%);line-height:1}
 @keyframes cdz{from{transform:scale(2.4);opacity:0}to{transform:scale(1);opacity:1}}
@@ -839,7 +839,7 @@ function tierPath(top,bot,hw,n){
 }
 function buildTree(st){
   const s=st.svg, rnd=Math.random;
-  const tiers=[[66,214,128,4],[140,318,192,5],[234,438,254,6],[340,566,318,7],[458,700,380,8]];
+  const tiers=[[60,198,124,4],[126,312,190,5],[222,436,254,6],[334,570,320,7],[460,708,384,8]];
   // 층 옆선(곡선)에서 y 높이의 가로 반폭
   const edgeAt=(top,bot,hw,y)=>{ let lo=0,hi=1; const cy=top+(bot-top)*0.55; for(let k=0;k<30;k++){ const t=(lo+hi)/2, yy=(1-t)*(1-t)*top+2*(1-t)*t*cy+t*t*bot; if(yy<y) lo=t; else hi=t; } const t=(lo+hi)/2; return 2*(1-t)*t*hw*0.5+t*t*hw; };
   let stars=''; for(let i=0;i<80;i++) stars+=`<circle cx="${rnd()*W|0}" cy="${rnd()*480|0}" r="${(rnd()*2+.8).toFixed(1)}" fill="#fff" opacity="${(rnd()*.5+.5).toFixed(2)}"/>`;
@@ -872,7 +872,7 @@ function buildTree(st){
     <radialGradient id="treeGlowG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#b8ffc9" stop-opacity=".5"/><stop offset=".5" stop-color="#7ee0a0" stop-opacity=".16"/><stop offset="1" stop-color="#7ee0a0" stop-opacity="0"/></radialGradient>
     ${BULB_COLORS.map((c,i)=>`<radialGradient id="bg${i}"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}<radialGradient id="bgDay"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fffbe6"/><stop offset="1" stop-color="#fffbe6" stop-opacity="0"/></radialGradient>
     <linearGradient id="starSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5dce6"/></linearGradient>
-    <linearGradient id="tShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".06"/><stop offset=".4" stop-color="#ffffff" stop-opacity="0"/><stop offset=".65" stop-color="#0f4d2e" stop-opacity="0"/><stop offset="1" stop-color="#0f4d2e" stop-opacity=".09"/></linearGradient>
+    <linearGradient id="tShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".04"/><stop offset=".4" stop-color="#ffffff" stop-opacity="0"/><stop offset=".65" stop-color="#0f4d2e" stop-opacity="0"/><stop offset="1" stop-color="#0f4d2e" stop-opacity=".05"/></linearGradient>
     <clipPath id="rHalf"><rect x="640" y="0" width="640" height="800"/></clipPath><clipPath id="lHalf"><rect x="0" y="0" width="640" height="800"/></clipPath>
     <linearGradient id="starFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff59a"/><stop offset="1" stop-color="#ffd23a"/></linearGradient>
     <radialGradient id="snowBall" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4f8fd"/><stop offset="1" stop-color="#d9e6f4"/></radialGradient>
@@ -897,7 +897,7 @@ function buildTree(st){
   <rect class="dimRect" width="${W}" height="${H}" fill="#070c2c" opacity="0"/>
   <g class="moon" opacity="0"><circle cx="1150" cy="135" r="46" fill="#fff1bd" mask="url(#moonCut)"/></g>
   <path d="M606 650 H674 L684 752 Q640 760 596 752 Z" fill="#8a5632" stroke="#5e3a20" stroke-width="3"/>
-  ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const p=tierPath(top,bot,hw,n); return `<path class="tshadow" d="${p}" fill="#2a8155" transform="translate(0 8)"/><path d="${p}" fill="url(#tg)" stroke="#23774a" stroke-width="2"/><path d="${p}" fill="url(#tShade)"/>${tex[tiers.length-1-i]}`; }).join('')}
+  ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const p=tierPath(top,bot,hw,n); return `<path class="tshadow" d="${p}" fill="#2a8155" opacity=".45" transform="translate(0 4)"/><path d="${p}" fill="url(#tg)" stroke="#23774a" stroke-width="2"/><path d="${p}" fill="url(#tShade)"/>${tex[tiers.length-1-i]}`; }).join('')}
   ${tiers.map(([top,bot,hw])=>{ const y=bot-46, w=edgeAt(top,bot,hw,y)*1.1; return `<path class="gar" d="M${(640-w).toFixed(1)} ${y} Q640 ${y+46} ${(640+w).toFixed(1)} ${y}" fill="none" stroke="#1f3a2c" stroke-width="2.2" opacity=".9"/>`; }).join('')}
   <g class="halosG" filter="url(#halo)" opacity="0"></g>
   <g class="bulbsG"></g>
@@ -925,9 +925,9 @@ function buildTree(st){
     <path d="M-12 637 q12 10 24 0" stroke="#2b2b2b" stroke-width="3.8" fill="none" stroke-linecap="round"/>
     </g>
     <g transform="translate(0 -15)">
-    <path d="M70 660 L96 666 L92 692 L68 680 Z" fill="#2aa198" stroke="#1d7c75" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M-66 652 Q0 676 66 652 L68 668 Q0 696 -68 668 Z" fill="#2aa198" stroke="#1d7c75" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M-48 660 l2 10 M-31 666 l1 10 M-14 669 l0 10 M3 670 l0 10 M20 668 l-1 10 M37 664 l-1 10 M53 657 l-2 10" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M80 662 L112 670 L107 704 L78 686 Z" fill="#2aa198" stroke="#1d7c75" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-86 648 Q0 680 86 648 L88 668 Q0 704 -88 668 Z" fill="#2aa198" stroke="#1d7c75" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-68 660 l2 11 M-49 667 l1 11 M-30 672 l1 11 M-11 674 l0 11 M8 674 l0 11 M27 671 l-1 11 M46 666 l-1 11 M65 659 l-2 11" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
     </g>
     <circle cx="-20" cy="704" r="14" fill="#ffa53b" stroke="#e5801c" stroke-width="2.5"/><circle cx="0" cy="696" r="15" fill="#ffb24f" stroke="#e5801c" stroke-width="2.5"/><circle cx="20" cy="704" r="14" fill="#ffa53b" stroke="#e5801c" stroke-width="2.5"/>
     <path d="M-2 682 q6 -8 13 -6" stroke="#43a047" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -976,7 +976,7 @@ function nightify(st){
   q('.tg1').setAttribute('stop-color', on?'#3f9f6c':'#55c68b'); q('.tg2').setAttribute('stop-color', on?'#1d5f3f':'#34a266');
   const sp=q('.starP'); sp.setAttribute('fill', on?'url(#starFill)':'url(#starSilver)'); sp.setAttribute('stroke', on?'#f2ae00':'#aeb9c6');
   q('.mt1').setAttribute('stop-color', on?'#222b50':'#93abcd'); q('.mt2').setAttribute('stop-color', on?'#36406a':'#bccde4');
-  s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#17503a':'#2a8155'));
+  s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#1d5f3f':'#2a8155'));
   
   s.classList.toggle('lit', on);
   st.title.setAttribute('fill', on?'#c9d6ff':'#6b8a9e');
@@ -1000,7 +1000,7 @@ function countdown(done){
   const put=html=>cd.innerHTML=`<div class="cdn" style="left:${cx}px;top:${cy}px">${html}</div>`;
   const step=()=>{
     if(n>0){ put(`<span>${n}</span>`); sfx('tick'); n--; setTimeout(step,800); }
-    else { put('<span style="font-size:130px;white-space:nowrap">반짝! ✨</span>'); sfx('shine'); done(); setTimeout(()=>cd.hidden=true,900); }
+    else { put('<span style="font-size:180px;white-space:nowrap">반짝! ✨</span>'); sfx('shine'); done(); setTimeout(()=>cd.hidden=true,900); }
   };
   step();
 }
