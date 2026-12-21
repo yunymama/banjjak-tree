@@ -863,7 +863,7 @@ function buildTree(st){
   s.innerHTML = `
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa9e2"/><stop offset=".75" stop-color="#cfe6fa"/><stop offset="1" stop-color="#f4e9d8"/></linearGradient>
-    <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1440"/><stop offset="1" stop-color="#2b3f82"/></linearGradient>
+    <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a24"/><stop offset="1" stop-color="#18245a"/></linearGradient>
     <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#55c68b"/><stop class="tg2" offset="1" stop-color="#34a266"/></linearGradient>
     <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop class="mt1" offset="0" stop-color="#93abcd"/><stop class="mt2" offset="1" stop-color="#bccde4"/></linearGradient>
     <filter id="halo" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
@@ -909,22 +909,22 @@ function buildTree(st){
     <g class="smWave"><ellipse cx="96" cy="650" rx="14" ry="24" fill="url(#snowBall)" stroke="#cfdff0" stroke-width="3" transform="rotate(48 96 650)"/><circle cx="113" cy="633" r="16" fill="#2aa198" stroke="#1d7c75" stroke-width="3"/></g>
     <ellipse cx="0" cy="680" rx="98" ry="70" fill="#cfdff0"/><ellipse cx="0" cy="596" rx="80" ry="68" fill="#cfdff0"/>
     <ellipse cx="0" cy="680" rx="95" ry="67" fill="url(#snowBall)"/><ellipse cx="0" cy="596" rx="77" ry="65" fill="url(#snowBall)"/>
-    <ellipse cx="0" cy="640" rx="54" ry="12" fill="#fbfdff"/>
-    <g transform="translate(0 -6)">
+    <ellipse cx="0" cy="630" rx="54" ry="12" fill="#fbfdff"/>
+    <g transform="translate(0 -14)">
     <path d="M-74 570 C-78 520 -42 488 0 488 C42 488 78 520 74 570 Z" fill="#ffa53b" stroke="#e5801c" stroke-width="3" stroke-linejoin="round"/>
     <path d="M-50 524 Q-34 504 -10 500" stroke="#ffc47a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
     <circle cx="-36" cy="528" r="2.6" fill="#e5801c"/><circle cx="4" cy="512" r="2.6" fill="#e5801c"/><circle cx="40" cy="524" r="2.6" fill="#e5801c"/><circle cx="-10" cy="540" r="2.6" fill="#e5801c"/><circle cx="-54" cy="552" r="2.6" fill="#e5801c"/><circle cx="56" cy="548" r="2.6" fill="#e5801c"/><circle cx="22" cy="544" r="2.6" fill="#e5801c"/>
     <path d="M14 496 Q30 470 60 478 Q44 502 14 496Z" fill="#4caf50" stroke="#2e7d32" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 494 Q36 484 52 481" stroke="#2e7d32" stroke-width="1.6" fill="none" opacity=".7"/>
     <path d="M-88 556 Q0 582 88 556 A11 11 0 0 1 90 578 Q0 608 -90 578 A11 11 0 0 1 -88 556 Z" fill="#fff" stroke="#dce6ee" stroke-width="3" stroke-linejoin="round"/>
     </g>
-    <g transform="translate(0 -8)">
+    <g transform="translate(0 -18)">
     <g class="smEyes"><ellipse cx="-26" cy="618" rx="6" ry="7.5" fill="#2b2b2b"/><ellipse cx="26" cy="618" rx="6" ry="7.5" fill="#2b2b2b"/><circle cx="-23.5" cy="614.5" r="2.4" fill="#fff"/><circle cx="28.5" cy="614.5" r="2.4" fill="#fff"/></g>
     <g class="smHappy" opacity="0" stroke="#2b2b2b" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-38 621 q12 -13 24 0"/><path d="M14 621 q12 -13 24 0"/></g>
     <ellipse cx="-50" cy="634" rx="13" ry="8" fill="#ffa3b5"/><ellipse cx="50" cy="634" rx="13" ry="8" fill="#ffa3b5"/>
     <circle cx="0" cy="628" r="5" fill="#ff6f86"/>
     <path d="M-12 637 q12 10 24 0" stroke="#2b2b2b" stroke-width="3.8" fill="none" stroke-linecap="round"/>
     </g>
-    <g transform="translate(0 -10)">
+    <g transform="translate(0 -20)">
     <path d="M70 660 L96 666 L92 692 L68 680 Z" fill="#2aa198" stroke="#1d7c75" stroke-width="3" stroke-linejoin="round"/>
     <path d="M-66 652 Q0 676 66 652 L68 668 Q0 696 -68 668 Z" fill="#2aa198" stroke="#1d7c75" stroke-width="3" stroke-linejoin="round"/>
     <path d="M-48 660 l2 10 M-31 666 l1 10 M-14 669 l0 10 M3 670 l0 10 M20 668 l-1 10 M37 664 l-1 10 M53 657 l-2 10" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
@@ -971,11 +971,11 @@ function paintBulbs(){
 }
 function nightify(st){
   const on=lightsOn, s=st.svg, q=c=>s.querySelector(c), op=(c,v)=>q(c).setAttribute('opacity',v);
-  op('.nightRect', on?.95:0); op('.starsG', on?1:0); op('.moon', on?1:0); op('.dimRect', on?.42:0);
+  op('.nightRect', on?1:0); op('.starsG', on?1:0); op('.moon', on?1:0); op('.dimRect', on?.58:0);
   op('.halosG', on?1:0); op('.starHalo', on?1:0); op('.smEyes', on?0:1); op('.smHappy', on?1:0);
   q('.tg1').setAttribute('stop-color', on?'#3f9f6c':'#55c68b'); q('.tg2').setAttribute('stop-color', on?'#1d5f3f':'#34a266');
   const sp=q('.starP'); sp.setAttribute('fill', on?'url(#starFill)':'url(#starSilver)'); sp.setAttribute('stroke', on?'#f2ae00':'#aeb9c6');
-  q('.mt1').setAttribute('stop-color', on?'#4a5a8e':'#93abcd'); q('.mt2').setAttribute('stop-color', on?'#7383b4':'#bccde4');
+  q('.mt1').setAttribute('stop-color', on?'#2f3b68':'#93abcd'); q('.mt2').setAttribute('stop-color', on?'#4a5888':'#bccde4');
   s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#17503a':'#2a8155'));
   
   s.classList.toggle('lit', on);
