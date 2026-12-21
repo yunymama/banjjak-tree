@@ -743,7 +743,7 @@ $('#tpClose').onclick=()=>{ pickerOpen=false; renderPicker(); };
 $('#teamTag').onclick=()=>{ if(isT || S.mode!=='team' || S.teams<=1 || frozen()) return; pickerOpen=true; renderPicker(); };
 
 /* ═════════ 트리 무대 여러 개 ═════════ */
-const BULB_COLORS=['#ff6b9d','#fff176','#69f0ae','#4fc3f7','#ffffff','#b388ff','#ff8a65','#64ffda'];
+const BULB_COLORS=['#ff8fb8','#fff27a','#7dffb2','#5fd8ff','#ffffff','#c9a6ff','#ff9f7a','#7ffff0'];
 let bulbTimer;
 function syncStages(){
   let want;
@@ -785,7 +785,9 @@ function tierPath(top,bot,hw,n){
 }
 function buildTree(st){
   const s=st.svg, rnd=Math.random;
-  const tiers=[[92,245,128,5],[170,365,190,7],[265,495,250,9],[370,640,315,11]];
+  const tiers=[[90,222,112,5],[158,318,168,7],[243,422,222,9],[338,530,276,11],[440,648,328,13]];
+  // 층 옆선(곡선)에서 y 높이의 가로 반폭
+  const edgeAt=(top,bot,hw,y)=>{ let lo=0,hi=1; const cy=top+(bot-top)*0.55; for(let k=0;k<30;k++){ const t=(lo+hi)/2, yy=(1-t)*(1-t)*top+2*(1-t)*t*cy+t*t*bot; if(yy<y) lo=t; else hi=t; } const t=(lo+hi)/2; return 2*(1-t)*t*hw*0.32+t*t*hw; };
   let stars=''; for(let i=0;i<80;i++) stars+=`<circle cx="${rnd()*W|0}" cy="${rnd()*480|0}" r="${(rnd()*2+.8).toFixed(1)}" fill="#fff" opacity="${(rnd()*.5+.5).toFixed(2)}"/>`;
   // 돌담
   let wall=''; const stoneC=['#6f7682','#868c97','#5f6571','#7a808b'];
@@ -804,9 +806,10 @@ function buildTree(st){
     <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1440"/><stop offset="1" stop-color="#2b3f82"/></linearGradient>
     <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#5fcf8a"/><stop class="tg2" offset="1" stop-color="#34a465"/></linearGradient>
     <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ab6d3"/><stop offset="1" stop-color="#c3d6ea"/></linearGradient>
-    <filter id="halo" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="halo" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5.5"/></filter>
     <radialGradient id="starGlow"><stop offset="0" stop-color="#fff7c8" stop-opacity=".9"/><stop offset=".45" stop-color="#ffe8a0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe8a0" stop-opacity="0"/></radialGradient>
     <radialGradient id="moonGlow"><stop offset=".45" stop-color="#fff4c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff4c2" stop-opacity="0"/></radialGradient>
+    <linearGradient id="starFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff59a"/><stop offset="1" stop-color="#ffd23a"/></linearGradient>
     <radialGradient id="snowBall" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4f8fd"/><stop offset="1" stop-color="#d9e6f4"/></radialGradient>
     <mask id="moonCut" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="800"><rect x="1080" y="60" width="140" height="140" fill="#fff"/><circle cx="1126" cy="113" r="42" fill="#000"/></mask>
     <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -825,7 +828,7 @@ function buildTree(st){
   <g class="moon" opacity="0"><circle cx="1150" cy="135" r="46" fill="#fff1bd" mask="url(#moonCut)"/></g>
   <path d="M612 610 H668 L676 700 Q640 708 604 700 Z" fill="#8a5632" stroke="#5e3a20" stroke-width="3"/>
   ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const p=tierPath(top,bot,hw,n); return `<path class="tshadow" d="${p}" fill="#247a4a" transform="translate(0 9)"/><path d="${p}" fill="url(#tg)" stroke="#2b8a53" stroke-width="2"/>${tex[3-i]}`; }).join('')}
-  ${tiers.map(([top,bot,hw])=>`<path class="gar" d="M${640-hw*0.8} ${bot-52} Q640 ${bot+4} ${640+hw*0.8} ${bot-52}" fill="none" stroke="#3c5f4b" stroke-width="2"/>`).join('')}
+  ${tiers.map(([top,bot,hw])=>{ const y=bot-46, w=edgeAt(top,bot,hw,y)*1.04; return `<path class="gar" d="M${(640-w).toFixed(1)} ${y} Q640 ${y+46} ${(640+w).toFixed(1)} ${y}" fill="none" stroke="#1f3a2c" stroke-width="2.2" opacity=".9"/>`; }).join('')}
   <g class="halosG" filter="url(#halo)" opacity="0"></g>
   <g class="bulbsG"></g>
   <g class="snowman" transform="translate(1090 0)">
@@ -857,22 +860,20 @@ function buildTree(st){
     </g>
   </g>
   <circle class="starHalo" cx="640" cy="90" r="150" fill="url(#starGlow)" opacity="0"/>
-  <g class="star"><polygon points="${starPts(640,86,50,23)}" fill="#ffd84a" stroke="#e6a700" stroke-width="6" stroke-linejoin="round"/></g>
+  <g class="star"><polygon points="${starPts(640,88,54,28)}" fill="url(#starFill)" stroke="#f2ae00" stroke-width="8" stroke-linejoin="round"/></g>
   <text class="svgTitle" x="24" y="${H-22}" font-family="Jua, sans-serif" font-size="26" fill="#6b8a9e"></text>`;
   st.title=s.querySelector('.svgTitle');
   const bg=s.querySelector('.bulbsG'), hg=s.querySelector('.halosG');
   s.querySelectorAll('.gar').forEach((path,gi)=>{
-    const L=path.getTotalLength(), n=7+gi*2;
+    const L=path.getTotalLength(), n=Math.max(6,Math.round(L/26));
     for(let i=0;i<n;i++){
-      const p=path.getPointAtLength(L*(i+.5)/n);
-      const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
-      c.setAttribute('cx',p.x.toFixed(1)); c.setAttribute('cy',(p.y+5).toFixed(1)); c.setAttribute('r','7');
-      c.setAttribute('stroke','#c9d6cf'); c.setAttribute('stroke-width','1.5');
-      c.dataset.c=BULB_COLORS[(i*3+gi)%BULB_COLORS.length];
-      const h=document.createElementNS('http://www.w3.org/2000/svg','circle');
-      h.setAttribute('cx',p.x.toFixed(1)); h.setAttribute('cy',(p.y+5).toFixed(1)); h.setAttribute('r','16'); h.setAttribute('fill',c.dataset.c);
-      hg.appendChild(h); c._halo=h;
-      bg.appendChild(c); st.bulbs.push(c);
+      const p=path.getPointAtLength(L*(i+.5)/n), x=p.x.toFixed(1), y=(p.y+3).toFixed(1);
+      const mk=(r,fill)=>{ const e=document.createElementNS('http://www.w3.org/2000/svg','circle'); e.setAttribute('cx',x); e.setAttribute('cy',y); e.setAttribute('r',r); if(fill) e.setAttribute('fill',fill); return e; };
+      const c=mk('6'); c.setAttribute('stroke-width','1.2');
+      c.dataset.c=BULB_COLORS[(i*3+gi*2)%BULB_COLORS.length];
+      const h=mk('14',c.dataset.c), core=mk('2.4','#ffffff');
+      hg.appendChild(h); c._halo=h; c._core=core;
+      bg.appendChild(c); bg.appendChild(core); st.bulbs.push(c);
     }
   });
 }
@@ -882,14 +883,14 @@ function paintBulbs(){
     if(lightsOn){
       const v=(.55+Math.random()*.45).toFixed(2);
       b.setAttribute('fill', b.dataset.c); b.style.opacity=v; b.removeAttribute('stroke');
-      b._halo.style.opacity=v;
-    } else { b.setAttribute('fill','#fffbe6'); b.style.opacity=.9; b.setAttribute('stroke','#c9d6cf'); }
+      b._halo.style.opacity=v; b._core.style.opacity=(v*.9).toFixed(2);
+    } else { b.setAttribute('fill','#fffbe6'); b.style.opacity=.95; b.setAttribute('stroke','#c9d6cf'); b._core.style.opacity=0; }
   }));
 }
 function nightify(st){
   const on=lightsOn, s=st.svg, q=c=>s.querySelector(c), op=(c,v)=>q(c).setAttribute('opacity',v);
   op('.nightRect', on?.95:0); op('.starsG', on?1:0); op('.moon', on?1:0); op('.dimRect', on?.42:0);
-  op('.halosG', on?.9:0); op('.starHalo', on?1:0); op('.smEyes', on?0:1); op('.smHappy', on?1:0);
+  op('.halosG', on?1:0); op('.starHalo', on?1:0); op('.smEyes', on?0:1); op('.smHappy', on?1:0);
   q('.tg1').setAttribute('stop-color', on?'#2f8d5d':'#5fcf8a'); q('.tg2').setAttribute('stop-color', on?'#1b5e3f':'#34a465');
   s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#123f2b':'#247a4a'));
   const sr=q('.star'); on?sr.setAttribute('filter','url(#glow)'):sr.removeAttribute('filter');
@@ -1328,7 +1329,7 @@ function addBots(){
     const bid='bot'+Math.random().toString(36).slice(2,7);
     DB.update(P('users/'+bid), {n:'친구'+(i+1), a:pick(ANIMALS), on:true, bot:true, t:Date.now()+i, tm:(i%Math.max(1,S.teams))+1});
     for(let j=0;j<per;j++){
-      const id=bid+'_'+j, y=170+Math.random()*440, hw=(y-92)/548*315*0.78;
+      const id=bid+'_'+j, y=170+Math.random()*440, hw=(y-90)/558*328*0.78;
       DB.set(P('imgs/'+id), Math.random()<.6 ? 'stk:'+pick(STK_KEYS) : botArt());
       DB.set(P('orns/'+id), {o:bid, p:true, x:r1(640+(Math.random()*2-1)*hw), y:r1(y), s:r1(.7+Math.random()*.4), r:Math.round(Math.random()*40-20), h:0, tw:Math.random()<.15, z:z++});
     }
