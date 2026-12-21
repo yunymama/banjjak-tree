@@ -389,6 +389,7 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
   <button class="pb" id="tMus">🎵 노래 고르기</button>
   <button class="pb" id="tCur">🐭 친구 마우스 보기</button>
   <div class="lim">한 명이 달 수 있는 장식 <span id="tLim"></span></div>
+  <button class="pb" id="tDraw">✏️ 장식 그리기</button>
   <button class="pb" id="tSave">📷 트리 사진 저장</button>
   <button class="pb" id="tBot">🤖 가상 친구 20명 (시험용)</button>
   <p class="small" id="tNet"></p>
@@ -1072,13 +1073,13 @@ $('#backAll').onclick=()=>{ focus=null; select(null); syncStages(); renderOrns()
 /* ═════════ 내 장식 서랍 (학생) ═════════ */
 let hintShown=false;
 function updateTray(){
-  if(isT){ const was=$('#palL').hidden; $('#palL').hidden=$('#palR').hidden=!shown.length; $('#dock').hidden=true; if(was!==$('#palL').hidden) setTimeout(layout,0); return; }
-  const on = treeOpen(), was=$('#palL').hidden;
+  const on = isT ? shown.length>0 : treeOpen(), was=$('#palL').hidden;
   $('#palL').hidden = $('#palR').hidden = $('#dock').hidden = !on;
   const mine=mineAll(), wait=mine.filter(([id,o])=>!o.p && imgs[id]);
   const box=$('#arts'), have=new Set([...box.children].map(c=>c.dataset.id));
   wait.forEach(([id])=>{ if(!have.has(id)) box.appendChild(mkArt(id)); });
   [...box.children].forEach(c=>{ if(!wait.find(([id])=>id===c.dataset.id)) c.remove(); });
+  if(isT){ $('#openDraw').disabled=false; $('#openDraw').textContent='✏️ 장식 그리기'; if(was!==$('#palL').hidden) setTimeout(layout,0); return; }
   const left=Math.max(0,S.lim-mine.length), full=left===0;
   $('#leftTag').hidden=false; $('#leftTag').innerHTML=`남은 장식 <b>${left}</b>`;
   $('#leftTag').classList.toggle('zero', full);
@@ -1099,10 +1100,11 @@ function mkArt(id){
     const mv=ev=>{ g.style.left=ev.clientX+'px'; g.style.top=ev.clientY+'px'; };
     const up=ev=>{
       d.removeEventListener('pointermove',mv); d.removeEventListener('pointerup',up); d.removeEventListener('pointercancel',up);
-      g.hidden=true; const st=myStage();
+      g.hidden=true;
+      const st = isT ? shown.map(t=>stages[t]).find(x=>x&&inStage(ev,x)) : myStage();
       if(ev.type==='pointerup' && inStage(ev,st) && !frozen()){
-        const p=toStage(ev,st); DB.update(P('orns/'+id), {p:true, x:r1(p.x), y:r1(p.y), z:nextZ()}); sfx('pop'); $('#hint').hidden=true;
-      } else if(ev.type==='pointerup' && !st){ pickerOpen=true; renderPicker(); }
+        const p=toStage(ev,st); DB.update(P('orns/'+id), {p:true, x:r1(p.x), y:r1(p.y), z:nextZ(), ...(isT?{t:st.tid}:{})}); sfx('pop'); $('#hint').hidden=true;
+      } else if(ev.type==='pointerup' && !st && !isT){ pickerOpen=true; renderPicker(); }
     };
     d.addEventListener('pointermove',mv); d.addEventListener('pointerup',up); d.addEventListener('pointercancel',up);
   });
@@ -1246,8 +1248,7 @@ function flood(sx,sy){
 let goTree=false;   // 학생이 '트리로 가기'를 눌렀는지
 const treeOpen = () => isT || S.phase==='tree' || goTree;
 function openDraw(){
-  if(isT) return;
-  if(mineAll().length>=S.lim){ toast(`장식은 ${S.lim}개까지 만들 수 있어요`); return; }
+  if(!isT && mineAll().length>=S.lim){ toast(`장식은 ${S.lim}개까지 만들 수 있어요`); return; }
   $('#drawBox').hidden=false; $('#wait').hidden=true; select(null);
 }
 function closeDraw(){ $('#drawBox').hidden=true; applyWait(); }
@@ -1258,7 +1259,7 @@ $('#dDone').onclick=()=>{
   let x0=w,y0=h,x1=-1,y1=-1;
   for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(d[(y*w+x)*4+3]>20){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
   if(x1<0){ toast('먼저 장식을 그려요!'); return; }
-  if(mineAll().length>=S.lim){ toast(`장식은 ${S.lim}개까지예요`); closeDraw(); return; }
+  if(!isT && mineAll().length>=S.lim){ toast(`장식은 ${S.lim}개까지예요`); closeDraw(); return; }
   x0=Math.max(0,x0-4); y0=Math.max(0,y0-4); x1=Math.min(w-1,x1+4); y1=Math.min(h-1,y1+4);
   const cw=x1-x0+1, ch=y1-y0+1, k=Math.min(1,180/Math.max(cw,ch));
   const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(cw*k)); c.height=Math.max(1,Math.round(ch*k));
@@ -1267,7 +1268,7 @@ $('#dDone').onclick=()=>{
   DB.set(P('imgs/'+id), c.toDataURL('image/png'));
   DB.set(P('orns/'+id), {o:uid, p:false, x:0, y:0, s:1, r:0, h:0, tw:false, z:0});
   dx.clearRect(0,0,w,h); D.hist=[]; sfx('ok'); closeDraw();
-  toast(treeOpen() ? '그린 장식을 꾹 눌러 트리로 끌어 달아요!' : '멋진 장식이에요! ✨');
+  toast(treeOpen() ? (isT ? '그린 장식을 원하는 트리로 끌어 달아요!' : '그린 장식을 꾹 눌러 트리로 끌어 달아요!') : '멋진 장식이에요! ✨');
 };
 
 /* ═════════ 선생님 메뉴 ═════════ */
@@ -1293,6 +1294,7 @@ $('#fsBtn').onclick=()=>{ document.fullscreenElement ? document.exitFullscreen()
 $('#tClr').onclick=()=>{ if(confirm('모든 트리의 장식을 지울까요?')){ DB.remove(P('orns')); DB.remove(P('imgs')); } };
 $('#tNext').onclick=()=>{ if(confirm('이 반의 장식과 학생 명단을 모두 지우고 새로 시작할까요?')){ stopMusic(); const keep={mode:S.mode, teams:S.teams}; DB.remove(P('')); DB.set(P('state'), {...DEFAULT_STATE, ...keep, rs:Date.now()}); toast('다음 반을 맞을 준비가 됐어요'); } };
 $('#tBot').onclick=addBots;
+$('#tDraw').onclick=()=>openDraw();
 $('#tSave').onclick=$('#shotBtn').onclick=savePhoto;
 
 function addBots(){
