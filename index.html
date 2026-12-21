@@ -102,12 +102,12 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .snowfx,.snowfx::before,.snowfx::after{position:absolute;inset:0;pointer-events:none}
 .snowfx{display:none}
 .tsvg.lit + .snowfx{display:block;animation-play-state:running}
-.snowfx{opacity:.85;background-image:radial-gradient(2.5px 2.5px at 143px 119px,#ffffffe6 60%,transparent 72%),radial-gradient(2.6px 2.6px at 150px 48px,#fff 60%,transparent 72%),radial-gradient(3.0px 3.0px at 121px 161px,#ffffffcc 60%,transparent 72%),radial-gradient(3.0px 3.0px at 24px 114px,#ffffffe6 60%,transparent 72%),radial-gradient(2.2px 2.2px at 137px 177px,#ffffffcc 60%,transparent 72%);background-size:200px 180px;animation:snow1 36s linear infinite}
-.snowfx::before{content:'';opacity:.9;background-image:radial-gradient(3.6px 3.6px at 202px 231px,#ffffffcc 60%,transparent 72%),radial-gradient(4.6px 4.6px at 80px 7px,#ffffffcc 60%,transparent 72%),radial-gradient(3.6px 3.6px at 18px 97px,#fff 60%,transparent 72%),radial-gradient(4.4px 4.4px at 237px 167px,#ffffffe6 60%,transparent 72%);background-size:320px 280px;animation:snow2 46s linear infinite}
-.snowfx::after{content:'';opacity:.65;filter:blur(1px);background-image:radial-gradient(7.5px 7.5px at 100px 265px,#fff 40%,transparent 72%),radial-gradient(7.6px 7.6px at 255px 2px,#ffffffcc 40%,transparent 72%),radial-gradient(6.2px 6.2px at 335px 142px,#ffffffe6 40%,transparent 72%);background-size:460px 400px;animation:snow3 60s linear infinite}
-@keyframes snow1{from{background-position:0 0}to{background-position:200px 900px}}
-@keyframes snow2{from{background-position:0 0}to{background-position:-320px 840px}}
-@keyframes snow3{from{background-position:0 0}to{background-position:460px 800px}}
+.snowfx{opacity:.85;background-image:radial-gradient(3.1px 3.1px at 74px 21px,#fff 60%,transparent 72%),radial-gradient(2.7px 2.7px at 108px 97px,#ffffffcc 60%,transparent 72%),radial-gradient(2.4px 2.4px at 185px 49px,#ffffffe6 60%,transparent 72%);background-size:220px 200px;animation:snow1 36s linear infinite}
+.snowfx::before{content:'';opacity:.9;background-image:radial-gradient(4.2px 4.2px at 113px 232px,#fff 60%,transparent 72%),radial-gradient(3.7px 3.7px at 255px 215px,#fff 60%,transparent 72%);background-size:340px 280px;animation:snow2 46s linear infinite}
+.snowfx::after{content:'';opacity:.65;filter:blur(1px);background-image:radial-gradient(7.3px 7.3px at 375px 220px,#ffffffe6 40%,transparent 72%),radial-gradient(7.9px 7.9px at 105px 400px,#fff 40%,transparent 72%);background-size:480px 400px;animation:snow3 60s linear infinite}
+@keyframes snow1{from{background-position:0 0}to{background-position:220px 1000px}}
+@keyframes snow2{from{background-position:0 0}to{background-position:-340px 840px}}
+@keyframes snow3{from{background-position:0 0}to{background-position:480px 800px}}
 @media (prefers-reduced-motion:reduce){.snowfx,.snowfx::before,.snowfx::after{animation:none}}
 #stageWrap{flex:1;position:relative;overflow:hidden}
 #play.wp #body{padding-right:300px}
@@ -827,6 +827,7 @@ function buildTree(st){
     <radialGradient id="starGlow"><stop offset="0" stop-color="#fff7d6" stop-opacity=".6"/><stop offset=".3" stop-color="#ffefb8" stop-opacity=".28"/><stop offset=".65" stop-color="#ffe8a0" stop-opacity=".08"/><stop offset="1" stop-color="#ffe8a0" stop-opacity="0"/></radialGradient>
     <radialGradient id="moonGlow"><stop offset=".45" stop-color="#fff4c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff4c2" stop-opacity="0"/></radialGradient>
     <radialGradient id="treeGlowG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#b8ffc9" stop-opacity=".5"/><stop offset=".5" stop-color="#7ee0a0" stop-opacity=".16"/><stop offset="1" stop-color="#7ee0a0" stop-opacity="0"/></radialGradient>
+    ${BULB_COLORS.map((c,i)=>`<radialGradient id="bg${i}"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}<radialGradient id="bgDay"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fffbe6"/><stop offset="1" stop-color="#fffbe6" stop-opacity="0"/></radialGradient>
     <linearGradient id="starFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff59a"/><stop offset="1" stop-color="#ffd23a"/></linearGradient>
     <radialGradient id="snowBall" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4f8fd"/><stop offset="1" stop-color="#d9e6f4"/></radialGradient>
     <mask id="moonCut" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="800"><rect x="1080" y="60" width="140" height="140" fill="#fff"/><circle cx="1126" cy="113" r="42" fill="#000"/></mask>
@@ -897,7 +898,7 @@ function buildTree(st){
       const p=path.getPointAtLength(L*(i+.5)/n), x=p.x.toFixed(1), y=(p.y+3).toFixed(1);
       const mk=(r,fill)=>{ const e=document.createElementNS('http://www.w3.org/2000/svg','circle'); e.setAttribute('cx',x); e.setAttribute('cy',y); e.setAttribute('r',r); if(fill) e.setAttribute('fill',fill); return e; };
       const c=mk('6.5'); c.setAttribute('stroke-width','1.2');
-      c.dataset.c=BULB_COLORS[(i*3+gi*2)%BULB_COLORS.length];
+      c.dataset.gi=(i*3+gi*2)%BULB_COLORS.length; c.dataset.c=BULB_COLORS[c.dataset.gi];
       const h=mk('12',c.dataset.c), core=mk('3','#ffffff');
       hg.appendChild(h); c._halo=h; c._core=core;
       bg.appendChild(c); bg.appendChild(core); st.bulbs.push(c);
@@ -910,12 +911,12 @@ function paintBulbs(){
     if(lightsOn){
       // 밝기 0.2~1 사이로 반짝, 밝을수록 전구와 빛도 커져요
       const v = Math.random()<.3 ? .2+Math.random()*.2 : .65+Math.random()*.35;
-      b.setAttribute('fill', b.dataset.c); b.removeAttribute('stroke');
-      b.style.opacity=v.toFixed(2); b.style.r=(3.6+3.6*v).toFixed(1)+'px';
+      b.setAttribute('fill', `url(#bg${b.dataset.gi})`); b.removeAttribute('stroke');
+      b.style.opacity=v.toFixed(2); b.style.r=(5+5.5*v).toFixed(1)+'px';
       b._halo.style.opacity=v.toFixed(2); b._halo.style.r=(6+9*v).toFixed(1)+'px';
-      b._core.style.opacity=(v*.9).toFixed(2); b._core.style.r=(1.4+2*v).toFixed(1)+'px';
+      b._core.style.opacity=0;
     } else {
-      b.setAttribute('fill','#fffbe6'); b.style.opacity=.95; b.removeAttribute('stroke'); b.style.r='6px';
+      b.setAttribute('fill','url(#bgDay)'); b.style.opacity=1; b.removeAttribute('stroke'); b.style.r='8px';
       b._core.style.opacity=0;
     }
   }));
