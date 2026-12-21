@@ -868,16 +868,16 @@ function buildTree(st){
     <ellipse cx="0" cy="684" rx="80" ry="64" fill="#cfdff0"/><ellipse cx="0" cy="590" rx="68" ry="60" fill="#cfdff0"/>
     <ellipse cx="0" cy="684" rx="77" ry="61" fill="url(#snowBall)"/><ellipse cx="0" cy="590" rx="65" ry="57" fill="url(#snowBall)"/>
     <ellipse cx="0" cy="638" rx="50" ry="14" fill="#fbfdff"/>
-    <path d="M-66 566 A66 58 0 0 1 66 566 Z" fill="#ffa53b" stroke="#e5801c" stroke-width="3" stroke-linejoin="round"/>
-    <circle cx="-32" cy="530" r="2.4" fill="#e5801c"/><circle cx="8" cy="518" r="2.4" fill="#e5801c"/><circle cx="36" cy="536" r="2.4" fill="#e5801c"/><circle cx="-6" cy="544" r="2.4" fill="#e5801c"/><circle cx="-48" cy="552" r="2.4" fill="#e5801c"/><circle cx="48" cy="556" r="2.4" fill="#e5801c"/>
-    <path d="M10 510 Q24 488 48 496 Q32 514 10 510Z" fill="#43a047" stroke="#2e7d32" stroke-width="2"/>
-    <path d="M-74 558 Q0 574 74 558 A12 12 0 0 1 74 582 Q0 598 -74 582 A12 12 0 0 1 -74 558 Z" fill="#fff" stroke="#dce6ee" stroke-width="3"/>
-    <g class="smEyes"><ellipse cx="-22" cy="606" rx="5" ry="6.5" fill="#2b2b2b"/><ellipse cx="22" cy="606" rx="5" ry="6.5" fill="#2b2b2b"/>
-    <circle cx="-20" cy="603" r="2" fill="#fff"/><circle cx="24" cy="603" r="2" fill="#fff"/></g>
-    <g class="smHappy" opacity="0" stroke="#2b2b2b" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M-32 609 q10 -11 20 0"/><path d="M12 609 q10 -11 20 0"/></g>
-    <ellipse cx="-40" cy="620" rx="11" ry="7" fill="#ffa3b5"/><ellipse cx="40" cy="620" rx="11" ry="7" fill="#ffa3b5"/>
-    <circle cx="0" cy="615" r="4" fill="#ff6f86"/>
-    <path d="M-10 623 q10 9 20 0" stroke="#2b2b2b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M-74 574 A74 62 0 0 1 74 574 Z" fill="#ffa53b" stroke="#e5801c" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-48 534 Q-34 518 -10 514" stroke="#ffc47a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+    <circle cx="-34" cy="534" r="2.4" fill="#e5801c"/><circle cx="6" cy="526" r="2.4" fill="#e5801c"/><circle cx="38" cy="530" r="2.4" fill="#e5801c"/><circle cx="-8" cy="546" r="2.4" fill="#e5801c"/><circle cx="-52" cy="556" r="2.4" fill="#e5801c"/><circle cx="54" cy="552" r="2.4" fill="#e5801c"/><circle cx="22" cy="552" r="2.4" fill="#e5801c"/>
+    <path d="M8 514 Q24 490 50 498 Q34 518 8 514Z" fill="#43a047" stroke="#2e7d32" stroke-width="2"/>
+    <path d="M-80 562 Q0 588 80 562 A11 11 0 0 1 82 584 Q0 614 -82 584 A11 11 0 0 1 -80 562 Z" fill="#fff" stroke="#dce6ee" stroke-width="3" stroke-linejoin="round"/>
+    <g class="smEyes" opacity="0"></g>
+    <g class="smHappy" stroke="#2b2b2b" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M-33 618 q10 -11 20 0"/><path d="M13 618 q10 -11 20 0"/></g>
+    <ellipse cx="-42" cy="630" rx="11" ry="7" fill="#ffa3b5"/><ellipse cx="42" cy="630" rx="11" ry="7" fill="#ffa3b5"/>
+    <circle cx="0" cy="626" r="4.5" fill="#ff6f86"/>
+    <path d="M-11 633 q11 10 22 0" stroke="#2b2b2b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
     <path d="M62 642 L88 648 L84 672 L60 660 Z" fill="#2aa198" stroke="#1d7c75" stroke-width="3" stroke-linejoin="round"/>
     <path d="M-62 634 Q0 656 62 634 L64 648 Q0 672 -64 648 Z" fill="#2aa198" stroke="#1d7c75" stroke-width="3" stroke-linejoin="round"/>
     <path d="M-44 641 l2 9 M-28 646 l1 9 M-12 649 l0 9 M4 649 l0 9 M20 647 l-1 9 M36 643 l-1 9 M50 638 l-2 9" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
@@ -924,7 +924,7 @@ function paintBulbs(){
 function nightify(st){
   const on=lightsOn, s=st.svg, q=c=>s.querySelector(c), op=(c,v)=>q(c).setAttribute('opacity',v);
   op('.nightRect', on?.95:0); op('.starsG', on?1:0); op('.moon', on?1:0); op('.dimRect', on?.42:0);
-  op('.halosG', on?1:0); op('.starHalo', on?1:0); op('.smEyes', on?0:1); op('.smHappy', on?1:0);
+  op('.halosG', on?1:0); op('.starHalo', on?1:0); op('.smEyes', 0); op('.smHappy', 1);
   q('.tg1').setAttribute('stop-color', on?'#3f9f6c':'#55c68b'); q('.tg2').setAttribute('stop-color', on?'#1d5f3f':'#34a266');
   const sp=q('.starP'); sp.setAttribute('fill', on?'url(#starFill)':'url(#starSilver)'); sp.setAttribute('stroke', on?'#f2ae00':'#aeb9c6');
   q('.mt1').setAttribute('stop-color', on?'#4a5a8e':'#93abcd'); q('.mt2').setAttribute('stop-color', on?'#7383b4':'#bccde4');
