@@ -790,7 +790,7 @@ function tierPath(top,bot,hw,n){
 }
 function buildTree(st){
   const s=st.svg, rnd=Math.random;
-  const tiers=[[90,222,112,5],[158,318,168,7],[243,422,222,9],[338,530,276,11],[440,648,328,13]];
+  const tiers=[[66,214,128,5],[140,318,192,7],[234,438,254,9],[340,566,318,11],[458,700,380,13]];
   // 층 옆선(곡선)에서 y 높이의 가로 반폭
   const edgeAt=(top,bot,hw,y)=>{ let lo=0,hi=1; const cy=top+(bot-top)*0.55; for(let k=0;k<30;k++){ const t=(lo+hi)/2, yy=(1-t)*(1-t)*top+2*(1-t)*t*cy+t*t*bot; if(yy<y) lo=t; else hi=t; } const t=(lo+hi)/2; return 2*(1-t)*t*hw*0.32+t*t*hw; };
   let stars=''; for(let i=0;i<80;i++) stars+=`<circle cx="${rnd()*W|0}" cy="${rnd()*480|0}" r="${(rnd()*2+.8).toFixed(1)}" fill="#fff" opacity="${(rnd()*.5+.5).toFixed(2)}"/>`;
@@ -840,15 +840,15 @@ function buildTree(st){
   <path d="M-20 650 Q300 580 640 612 Q980 580 1300 650 V800 H-20Z" fill="#eef4fb"/>
   ${wall}
   <path d="M-20 660 Q320 620 640 650 Q960 620 1300 660 V800 H-20Z" fill="#fff"/>
-  <ellipse cx="640" cy="705" rx="330" ry="28" fill="#dbe8f4"/>
+  <ellipse cx="640" cy="752" rx="390" ry="30" fill="#dbe8f4"/>
   <rect class="dimRect" width="${W}" height="${H}" fill="#1a2a6e" opacity="0"/>
   <g class="moon" opacity="0"><circle cx="1150" cy="135" r="46" fill="#fff1bd" mask="url(#moonCut)"/></g>
-  <path d="M612 610 H668 L676 700 Q640 708 604 700 Z" fill="#8a5632" stroke="#5e3a20" stroke-width="3"/>
+  <path d="M606 650 H674 L684 752 Q640 760 596 752 Z" fill="#8a5632" stroke="#5e3a20" stroke-width="3"/>
   ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const p=tierPath(top,bot,hw,n); return `<path class="tshadow" d="${p}" fill="#247a4a" transform="translate(0 9)"/><path d="${p}" fill="url(#tg)" stroke="#2b8a53" stroke-width="2"/>${tex[3-i]}`; }).join('')}
   ${tiers.map(([top,bot,hw])=>{ const y=bot-46, w=edgeAt(top,bot,hw,y)*1.1; return `<path class="gar" d="M${(640-w).toFixed(1)} ${y} Q640 ${y+46} ${(640+w).toFixed(1)} ${y}" fill="none" stroke="#1f3a2c" stroke-width="2.2" opacity=".9"/>`; }).join('')}
   <g class="halosG" filter="url(#halo)" opacity="0"></g>
   <g class="bulbsG"></g>
-  <g class="snowman" transform="translate(1090 0)">
+  <g class="snowman" transform="translate(1135 12) scale(.95)">
     <ellipse cx="0" cy="746" rx="94" ry="12" fill="#cfdeee"/>
     <g class="smBody">
     <ellipse cx="-80" cy="690" rx="13" ry="22" fill="url(#snowBall)" stroke="#cfdff0" stroke-width="3" transform="rotate(30 -80 690)"/>
@@ -876,8 +876,8 @@ function buildTree(st){
     <path d="M-34 705 H34 M-32 718 H32" stroke="#d9a44a" stroke-width="2" stroke-dasharray="5 4"/>
     </g>
   </g>
-  <circle class="starHalo" cx="640" cy="90" r="190" fill="url(#starGlow)" opacity="0"/>
-  <g class="star"><polygon points="${starPts(640,88,54,28)}" fill="url(#starFill)" stroke="#f2ae00" stroke-width="8" stroke-linejoin="round"/></g>
+  <circle class="starHalo" cx="640" cy="72" r="200" fill="url(#starGlow)" opacity="0"/>
+  <g class="star"><polygon points="${starPts(640,72,54,28)}" fill="url(#starFill)" stroke="#f2ae00" stroke-width="8" stroke-linejoin="round"/></g>
   <text class="svgTitle" x="24" y="${H-22}" font-family="Jua, sans-serif" font-size="26" fill="#6b8a9e"></text>`;
   st.title=s.querySelector('.svgTitle');
   const bg=s.querySelector('.bulbsG'), hg=s.querySelector('.halosG');
@@ -1390,7 +1390,7 @@ function addBots(){
     const bid='bot'+Math.random().toString(36).slice(2,7);
     DB.update(P('users/'+bid), {n:'친구'+(i+1), a:pick(ANIMALS), on:true, bot:true, t:Date.now()+i, tm:(i%Math.max(1,S.teams))+1});
     for(let j=0;j<per;j++){
-      const id=bid+'_'+j, y=170+Math.random()*440, hw=(y-90)/558*328*0.78;
+      const id=bid+'_'+j, y=150+Math.random()*500, hw=(y-66)/634*380*0.78;
       DB.set(P('imgs/'+id), Math.random()<.6 ? 'stk:'+pick(STK_KEYS) : botArt());
       DB.set(P('orns/'+id), {o:bid, p:true, x:r1(640+(Math.random()*2-1)*hw), y:r1(y), s:r1(.7+Math.random()*.4), r:Math.round(Math.random()*40-20), h:0, tw:Math.random()<.15, z:z++});
     }
