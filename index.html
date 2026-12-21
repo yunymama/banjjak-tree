@@ -856,9 +856,9 @@ function buildTree(st){
   });
   // 나뭇잎 결
   // 솔잎 결: 가운데에서 바깥쪽 아래로 비스듬한 짧은 선
-  const tex=tiers.map(([top,bot,hw])=>{ let t=''; const N=Math.round(hw/7);
-    for(let i=0;i<N;i++){ const f=0.3+rnd()*0.68, y=top+(bot-top)*f, half=edgeAt(top,bot,hw,y)*0.85, x=640+(rnd()*2-1)*half, d=x<640?-1:1, L=8+rnd()*8;
-      const light=rnd()<.6; t+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} l${(d*L*0.45).toFixed(1)} ${L.toFixed(1)}" stroke="${light?'#a8ecc4':'#2f7d55'}" stroke-width="3" stroke-linecap="round" fill="none" opacity="${light?.2:.18}"/>`; }
+  const tex=tiers.map(([top,bot,hw])=>{ let t=''; const N=Math.round(hw/13);
+    for(let i=0;i<N;i++){ const f=0.3+rnd()*0.68, y=top+(bot-top)*f, half=edgeAt(top,bot,hw,y)*0.85, x=640+(rnd()*2-1)*half, d=x<640?-1:1, L=14+rnd()*12;
+      const light=rnd()<.45; t+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} l${(d*L*0.45).toFixed(1)} ${L.toFixed(1)}" stroke="${light?'#a8ecc4':'#164f33'}" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="${light?.2:.24}"/>`; }
     return t; });
   s.innerHTML = `
   <defs>
