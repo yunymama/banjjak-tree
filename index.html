@@ -116,8 +116,10 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .cell .lab{position:absolute;left:4px;right:4px;top:0;height:34px;display:flex;align-items:center;gap:6px;color:#fff;font-family:'Jua';font-size:19px;white-space:nowrap;overflow:hidden}
 .cell .lab .nm{overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px;min-width:0}
 .cell .lab small{margin-left:auto;font-size:14px;opacity:.75;flex:none}
-#cells.grid .cell{cursor:zoom-in}
-#cells.grid .cell:hover .stage{outline:4px solid var(--y)}
+#play.teacher #cells.grid .cell{cursor:zoom-in}
+.cell.mine .stage{outline:5px solid var(--y);outline-offset:3px}
+.cell.mine .lab .nm::after{content:' ⭐ 우리 트리';color:var(--y)}
+#play.teacher #cells.grid .cell:hover .stage{outline:4px solid var(--y)}
 #cells.grid .orn{pointer-events:none}
 #empty{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-family:'Jua';font-size:28px;text-align:center;padding:20px}
 .pill.team.click{cursor:pointer;background:#ffffff38}
@@ -286,6 +288,7 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
     <span class="pill" id="ppl">👥 0명</span>
     <span class="pill" id="net">●</span>
     <button id="backAll" hidden>◀ 모두 보기</button>
+    <button id="allBtn" hidden>🖼️ 모두 보기</button>
     <button id="shotBtn" hidden title="내 트리 사진 저장">📷</button>
     <button id="snd" title="효과음">🔔</button>
     <button id="musBtn" hidden title="노래">🎵</button>
@@ -648,7 +651,7 @@ async function enter(room, teacher, init){
   $('#codeTag').textContent = `반 코드 ${room}`;
   $('#meTag').innerHTML = isT ? '👩‍🏫 선생님' : `${avatar(me.a,26)} ${esc(me.n)}`;
   ['#menuBtn','#musBtn','#fsBtn'].forEach(s=>$(s).hidden=!isT);
-  $('#shotBtn').hidden = isT;
+  $('#shotBtn').hidden = isT; $('#play').classList.toggle('teacher', isT);
   $('#leftTag').hidden = isT;
   if(init) DB.update(P('state'), init);
   if(!isT){
@@ -735,17 +738,21 @@ const BULB_COLORS=['#ff6b9d','#fff176','#69f0ae','#4fc3f7','#ffffff','#b388ff','
 let bulbTimer;
 function syncStages(){
   let want;
-  if(!isT){ const t=treeOf(uid); want = t ? [t] : []; }
+  if(!isT){ const t=treeOf(uid); want = viewAll ? treeList() : (t ? [t] : []); }
   else { const all=treeList(); if(focus && !all.includes(focus)) focus=null; want = focus ? [focus] : all; }
   for(const tid in stages) if(!want.includes(tid)){ stages[tid].cell.remove(); delete stages[tid]; }
   want.forEach(tid=>{
     if(!stages[tid]){ stages[tid]=makeStage(tid); paintBulbs(); }
     const st=stages[tid], nm=treeName(tid,true);
     if(st.name!==nm){ st.name=nm; st.title.textContent=`${treeName(tid)} · ${ROOM}`; }
+    st.cell.classList.toggle('mine', !isT && viewAll && tid===treeOf(uid));
     $('#cells').appendChild(st.cell); // 순서 맞추기
   });
   shown=want;
   $('#backAll').hidden = !(isT && focus);
+  const allOk = !isT && treeList().length>1; if(!allOk && viewAll) viewAll=false;
+  $('#allBtn').hidden = !allOk; $('#allBtn').textContent = viewAll ? '🎄 내 트리로' : '🖼️ 모두 보기';
+  $('#allBtn').classList.toggle('hl', viewAll);
   const em=$('#empty'); em.hidden = want.length>0;
   em.textContent = isT ? '아직 들어온 친구가 없어요. 학생들에게 반 코드를 알려 주세요!' : '먼저 우리 팀을 골라요!';
   layout();
@@ -1068,12 +1075,13 @@ $('#bCol').onclick=()=>sel&&toggleColPop();
 $('#bTw').onclick=()=>sel&&twinkle(sel);
 $('#bDel').onclick=()=>sel&&delOrn(sel);
 addEventListener('keydown', e=>{ if(!sel || e.target.tagName==='INPUT') return; if(e.key==='Delete'||e.key==='Backspace') delOrn(sel); if(e.key==='Escape') select(null); });
+$('#allBtn').onclick=()=>{ viewAll=!viewAll; select(null); $('#hint').hidden=true; syncStages(); renderOrns(); updateTray(); sfx('pop'); };
 $('#backAll').onclick=()=>{ focus=null; select(null); syncStages(); renderOrns(); };
 
 /* ═════════ 내 장식 서랍 (학생) ═════════ */
 let hintShown=false;
 function updateTray(){
-  const on = isT ? shown.length>0 : treeOpen(), was=$('#palL').hidden;
+  const on = isT ? shown.length>0 : (treeOpen() && !viewAll), was=$('#palL').hidden;
   $('#palL').hidden = $('#palR').hidden = $('#dock').hidden = !on;
   const mine=mineAll(), wait=mine.filter(([id,o])=>!o.p && imgs[id]);
   const box=$('#arts'), have=new Set([...box.children].map(c=>c.dataset.id));
@@ -1245,7 +1253,7 @@ function flood(sx,sy){
   }
   dx.putImageData(img,0,0);
 }
-let goTree=false;   // 학생이 '트리로 가기'를 눌렀는지
+let goTree=false, viewAll=false;   // 학생이 '트리로 가기'를 눌렀는지
 const treeOpen = () => isT || S.phase==='tree' || goTree;
 function openDraw(){
   if(!isT && mineAll().length>=S.lim){ toast(`장식은 ${S.lim}개까지 만들 수 있어요`); return; }
