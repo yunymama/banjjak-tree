@@ -109,6 +109,9 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .cell{position:absolute}
 .cell .stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px #0006}
 .cell .tsvg,.cell .orns,.cell .curs{position:absolute;inset:0}
+.tsvg .bulbsG circle,.tsvg .halosG circle{transition:opacity .5s}
+.tsvg.lit .smWave{transform-box:fill-box;transform-origin:0% 100%;animation:wave 1.1s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg) translate(4px,-6px)}}
 .cell .curs{pointer-events:none;z-index:9000000}
 .cell .lab{position:absolute;left:4px;right:4px;top:0;height:34px;display:flex;align-items:center;gap:6px;color:#fff;font-family:'Jua';font-size:19px;white-space:nowrap;overflow:hidden}
 .cell .lab .nm{overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px;min-width:0}
@@ -227,7 +230,7 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 #mus{position:fixed;right:310px;top:66px;width:300px;background:#fff;border-radius:18px;padding:16px;z-index:310;box-shadow:0 10px 30px #0004}
 #mus h3{margin:0 0 8px;display:flex;justify-content:space-between}
 #mus h3 button{background:none;font-size:20px}
-#songs{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+#songs{display:flex;flex-direction:column;gap:5px;margin-bottom:8px;max-height:52vh;overflow:auto}
 #songs button{text-align:left;padding:9px 12px;border-radius:10px;background:#f1f4f1;font-size:16px}
 #songs button.on{background:var(--r);color:#fff}
 .mrow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px}
@@ -398,6 +401,7 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
   <input type="file" id="mFile" accept="audio/*" multiple hidden>
   <div class="mrow">소리 <input type="range" id="mVol" min="0" max="1" step="0.05" value="0.6" style="flex:1"></div>
   <div class="mrow"><button class="pb" id="mStop" style="flex:1">⏹ 멈추기</button><button class="pb on" id="mAuto" style="flex:1">💡 불 켤 때 자동</button></div>
+  <div class="mrow"><button class="pb" id="mShuf" style="flex:1">🔀 섞어서 듣기</button></div>
   <p class="small">한 곡이 끝나면 다음 곡으로 넘어가요. 노래는 이 컴퓨터에서만 나와요.</p>
 </aside>
 
@@ -682,7 +686,7 @@ $('#tpClose').onclick=()=>{ pickerOpen=false; renderPicker(); };
 $('#teamTag').onclick=()=>{ if(isT || S.mode!=='team' || S.teams<=1 || frozen()) return; pickerOpen=true; renderPicker(); };
 
 /* ═════════ 트리 무대 여러 개 ═════════ */
-const BULB_COLORS=['#ff5252','#ffd740','#69f0ae','#40c4ff','#ff80ab','#ffab40'];
+const BULB_COLORS=['#ff6b9d','#fff176','#69f0ae','#4fc3f7','#ffffff','#b388ff','#ff8a65','#64ffda'];
 let bulbTimer;
 function syncStages(){
   let want;
@@ -737,35 +741,42 @@ function buildTree(st){
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa9e2"/><stop offset=".75" stop-color="#cfe6fa"/><stop offset="1" stop-color="#f4e9d8"/></linearGradient>
     <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1440"/><stop offset="1" stop-color="#2b3f82"/></linearGradient>
-    <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fcf8a"/><stop offset="1" stop-color="#34a465"/></linearGradient>
+    <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#5fcf8a"/><stop class="tg2" offset="1" stop-color="#34a465"/></linearGradient>
     <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ab6d3"/><stop offset="1" stop-color="#c3d6ea"/></linearGradient>
+    <filter id="halo" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="7"/></filter>
+    <radialGradient id="starGlow"><stop offset="0" stop-color="#fff7c8" stop-opacity=".9"/><stop offset=".45" stop-color="#ffe8a0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe8a0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="moonGlow"><stop offset=".45" stop-color="#fff4c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff4c2" stop-opacity="0"/></radialGradient>
     <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
   <rect width="${W}" height="${H}" fill="url(#sky)"/>
   <rect class="nightRect" width="${W}" height="${H}" fill="url(#nsky)" opacity="0"/>
   <g class="starsG" opacity="0">${stars}</g>
+
   <path d="M-60 600 Q200 470 470 330 Q640 250 810 330 Q1080 470 1340 600 Z" fill="url(#mt)"/>
   <path d="M470 330 Q640 250 810 330 L770 352 Q735 336 712 358 Q684 338 652 360 Q620 338 594 358 Q566 336 534 354 Z" fill="#fff"/>
   <path d="M-20 640 Q300 560 640 600 Q980 560 1300 640 V800 H-20Z" fill="#eaf3fb"/>
   ${wall}
   <path d="M-20 660 Q320 620 640 650 Q960 620 1300 660 V800 H-20Z" fill="#fff"/>
   <ellipse cx="640" cy="705" rx="330" ry="28" fill="#dbe8f4"/>
-  <rect class="dimRect" width="${W}" height="${H}" fill="#0b1440" opacity="0"/>
+  <rect class="dimRect" width="${W}" height="${H}" fill="#1a2a6e" opacity="0"/>
+  <g class="moon" opacity="0"><circle cx="1150" cy="135" r="95" fill="url(#moonGlow)"/><path d="M1150 91 A44 44 0 0 1 1150 179 A12 44 0 0 0 1150 91 Z" fill="#fff1bd" transform="rotate(-30 1150 135)"/></g>
   <path d="M612 610 H668 L676 700 Q640 708 604 700 Z" fill="#8a5632" stroke="#5e3a20" stroke-width="3"/>
-  ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const p=tierPath(top,bot,hw,n); return `<path d="${p}" fill="#247a4a" transform="translate(0 9)"/><path d="${p}" fill="url(#tg)" stroke="#2b8a53" stroke-width="2"/>${tex[3-i]}`; }).join('')}
+  ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const p=tierPath(top,bot,hw,n); return `<path class="tshadow" d="${p}" fill="#247a4a" transform="translate(0 9)"/><path d="${p}" fill="url(#tg)" stroke="#2b8a53" stroke-width="2"/>${tex[3-i]}`; }).join('')}
   ${tiers.map(([top,bot,hw])=>`<path class="gar" d="M${640-hw*0.8} ${bot-52} Q640 ${bot+4} ${640+hw*0.8} ${bot-52}" fill="none" stroke="#3c5f4b" stroke-width="2"/>`).join('')}
+  <g class="halosG" filter="url(#halo)" opacity="0"></g>
   <g class="bulbsG"></g>
   <g class="snowman" transform="translate(1085 0)">
     <ellipse cx="0" cy="742" rx="78" ry="12" fill="#cfdeee"/>
     <circle cx="0" cy="672" r="66" fill="#fff" stroke="#cfe0ee" stroke-width="4"/>
-    <circle cx="-74" cy="612" r="14" fill="#2aa198" stroke="#1d7c75" stroke-width="3"/><circle cx="72" cy="604" r="14" fill="#2aa198" stroke="#1d7c75" stroke-width="3"/>
+    <circle cx="-74" cy="612" r="14" fill="#2aa198" stroke="#1d7c75" stroke-width="3"/><g class="smWave"><path d="M52 620 L70 598" stroke="#8a5632" stroke-width="5" stroke-linecap="round" opacity="0" class="smArm"/><circle cx="72" cy="604" r="14" fill="#2aa198" stroke="#1d7c75" stroke-width="3"/></g>
     <circle cx="0" cy="570" r="54" fill="#fff" stroke="#cfe0ee" stroke-width="4"/>
     <path d="M-54 556 Q-56 488 0 484 Q56 488 54 556 Z" fill="#ffa53b" stroke="#e5801c" stroke-width="3"/>
     <circle cx="-22" cy="520" r="2" fill="#e5801c"/><circle cx="18" cy="508" r="2" fill="#e5801c"/><circle cx="30" cy="530" r="2" fill="#e5801c"/>
     <path d="M0 486 Q14 462 34 470 Q18 486 0 486Z" fill="#43a047" stroke="#2e7d32" stroke-width="2"/>
     <rect x="-62" y="546" width="124" height="20" rx="10" fill="#fff" stroke="#dce6ee" stroke-width="3"/>
-    <ellipse cx="-19" cy="584" rx="5.5" ry="7" fill="#2b2b2b"/><ellipse cx="19" cy="584" rx="5.5" ry="7" fill="#2b2b2b"/>
-    <circle cx="-17" cy="581" r="2.2" fill="#fff"/><circle cx="21" cy="581" r="2.2" fill="#fff"/>
+    <g class="smEyes"><ellipse cx="-19" cy="584" rx="5.5" ry="7" fill="#2b2b2b"/><ellipse cx="19" cy="584" rx="5.5" ry="7" fill="#2b2b2b"/>
+    <circle cx="-17" cy="581" r="2.2" fill="#fff"/><circle cx="21" cy="581" r="2.2" fill="#fff"/></g>
+    <g class="smHappy" opacity="0" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round" fill="none"><path d="M-28 587 q9 -10 18 0"/><path d="M10 587 q9 -10 18 0"/></g>
     <ellipse cx="-34" cy="598" rx="9" ry="5" fill="#ff9fb3"/><ellipse cx="34" cy="598" rx="9" ry="5" fill="#ff9fb3"/>
     <path d="M-2 594 l12 3 l-12 3 z" fill="#ff8a1e"/>
     <path d="M-9 604 q9 8 18 0" stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -776,10 +787,11 @@ function buildTree(st){
     <rect x="-40" y="672" width="80" height="48" rx="10" fill="#ffd98a" stroke="#d9a44a" stroke-width="3"/>
     <path d="M-32 688 H32 M-32 704 H32" stroke="#d9a44a" stroke-width="2" stroke-dasharray="5 4"/>
   </g>
+  <circle class="starHalo" cx="640" cy="90" r="150" fill="url(#starGlow)" opacity="0"/>
   <g class="star"><polygon points="${starPts(640,86,50,23)}" fill="#ffd84a" stroke="#e6a700" stroke-width="6" stroke-linejoin="round"/>${fc(640,92,1.25)}</g>
-  <text class="svgTitle" x="24" y="40" font-family="Jua, sans-serif" font-size="26" fill="#6b8a9e"></text>`;
+  <text class="svgTitle" x="24" y="${H-22}" font-family="Jua, sans-serif" font-size="26" fill="#6b8a9e"></text>`;
   st.title=s.querySelector('.svgTitle');
-  const bg=s.querySelector('.bulbsG');
+  const bg=s.querySelector('.bulbsG'), hg=s.querySelector('.halosG');
   s.querySelectorAll('.gar').forEach((path,gi)=>{
     const L=path.getTotalLength(), n=7+gi*2;
     for(let i=0;i<n;i++){
@@ -787,7 +799,10 @@ function buildTree(st){
       const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
       c.setAttribute('cx',p.x.toFixed(1)); c.setAttribute('cy',(p.y+5).toFixed(1)); c.setAttribute('r','7');
       c.setAttribute('stroke','#c9d6cf'); c.setAttribute('stroke-width','1.5');
-      c.dataset.c=BULB_COLORS[(i+gi)%BULB_COLORS.length];
+      c.dataset.c=BULB_COLORS[(i*3+gi)%BULB_COLORS.length];
+      const h=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      h.setAttribute('cx',p.x.toFixed(1)); h.setAttribute('cy',(p.y+5).toFixed(1)); h.setAttribute('r','16'); h.setAttribute('fill',c.dataset.c);
+      hg.appendChild(h); c._halo=h;
       bg.appendChild(c); st.bulbs.push(c);
     }
   });
@@ -795,18 +810,21 @@ function buildTree(st){
 function starPts(cx,cy,R,r){ let p=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r:R; p.push((cx+Math.cos(a)*rr).toFixed(1)+','+(cy+Math.sin(a)*rr).toFixed(1)); } return p.join(' '); }
 function paintBulbs(){
   Object.values(stages).forEach(st=>st.bulbs.forEach(b=>{
-    const on = lightsOn && Math.random()>.25;
-    b.setAttribute('fill', lightsOn ? (on? b.dataset.c : '#5f6b66') : '#fffbe6');
-    b.setAttribute('opacity', lightsOn ? 1 : .8);
-    if(on) b.setAttribute('filter','url(#glow)'); else b.removeAttribute('filter');
+    if(lightsOn){
+      const v=(.55+Math.random()*.45).toFixed(2);
+      b.setAttribute('fill', b.dataset.c); b.style.opacity=v; b.removeAttribute('stroke');
+      b._halo.style.opacity=v;
+    } else { b.setAttribute('fill','#fffbe6'); b.style.opacity=.9; b.setAttribute('stroke','#c9d6cf'); }
   }));
 }
 function nightify(st){
-  const on=lightsOn, s=st.svg;
-  s.querySelector('.nightRect').setAttribute('opacity', on?.92:0);
-  s.querySelector('.starsG').setAttribute('opacity', on?1:0);
-  s.querySelector('.dimRect').setAttribute('opacity', on?.5:0);
-  const sr=s.querySelector('.star'); on?sr.setAttribute('filter','url(#glow)'):sr.removeAttribute('filter');
+  const on=lightsOn, s=st.svg, q=c=>s.querySelector(c), op=(c,v)=>q(c).setAttribute('opacity',v);
+  op('.nightRect', on?.95:0); op('.starsG', on?1:0); op('.moon', on?1:0); op('.dimRect', on?.42:0);
+  op('.halosG', on?.9:0); op('.starHalo', on?1:0); op('.smEyes', on?0:1); op('.smHappy', on?1:0);
+  q('.tg1').setAttribute('stop-color', on?'#2f8d5d':'#5fcf8a'); q('.tg2').setAttribute('stop-color', on?'#1b5e3f':'#34a465');
+  s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#123f2b':'#247a4a'));
+  const sr=q('.star'); on?sr.setAttribute('filter','url(#glow)'):sr.removeAttribute('filter');
+  s.classList.toggle('lit', on);
   st.title.setAttribute('fill', on?'#c9d6ff':'#6b8a9e');
 }
 function setLights(on, instant){
@@ -1301,11 +1319,17 @@ async function savePhoto(){
 }
 
 /* ═════════ 노래 (직접 만든 캐럴 멜로디) ═════════ */
-const MUS={ctx:null, gain:null, idx:0, playing:false, timer:null, audio:null, vol:.6, auto:true, list:[
-  {name:'징글벨', bpm:200, tr:12, notes:'E4/1 E4/1 E4/2 E4/1 E4/1 E4/2 E4/1 G4/1 C4/1.5 D4/.5 E4/4 F4/1 F4/1 F4/1.5 F4/.5 F4/1 E4/1 E4/1 E4/.5 E4/.5 E4/1 D4/1 D4/1 E4/1 D4/2 G4/2 E4/1 E4/1 E4/2 E4/1 E4/1 E4/2 E4/1 G4/1 C4/1.5 D4/.5 E4/4 F4/1 F4/1 F4/1.5 F4/.5 F4/1 E4/1 E4/1 E4/.5 E4/.5 G4/1 G4/1 F4/1 D4/1 C4/4 R/2'},
-  {name:'위 위시 유 어 메리 크리스마스', bpm:170, tr:12, notes:'D4/1 G4/1 G4/.5 A4/.5 G4/.5 F#4/.5 E4/1 E4/1 E4/1 A4/1 A4/.5 B4/.5 A4/.5 G4/.5 F#4/1 D4/1 D4/1 B4/1 B4/.5 C5/.5 B4/.5 A4/.5 G4/1 E4/1 D4/.5 D4/.5 E4/1 A4/1 F#4/1 G4/3 R/2'},
-  {name:'덱 더 홀', bpm:150, tr:12, notes:'G4/1.5 F4/.5 E4/1 D4/1 C4/1 D4/1 E4/1 C4/1 D4/.5 E4/.5 F4/.5 D4/.5 E4/1.5 D4/.5 C4/1 B3/1 C4/2 R/1 G4/1.5 F4/.5 E4/1 D4/1 C4/1 D4/1 E4/1 C4/1 D4/.5 E4/.5 F4/.5 D4/.5 E4/1.5 D4/.5 C4/1 B3/1 C4/3 R/2'},
-  {name:'고요한 밤 거룩한 밤', bpm:96, tr:12, notes:'G4/1.5 A4/.5 G4/1 E4/3 G4/1.5 A4/.5 G4/1 E4/3 D5/2 D5/1 B4/3 C5/2 C5/1 G4/3 A4/2 A4/1 C5/1.5 B4/.5 A4/1 G4/1.5 A4/.5 G4/1 E4/3 A4/2 A4/1 C5/1.5 B4/.5 A4/1 G4/1.5 A4/.5 G4/1 E4/3 D5/2 D5/1 F5/1.5 D5/.5 B4/1 C5/3 E5/3 C5/1 G4/1 E4/1 G4/1.5 F4/.5 D4/1 C4/4 R/2'}
+const MUS={ctx:null, gain:null, idx:0, playing:false, timer:null, audio:null, vol:.6, auto:true, shuffle:false, list:[
+  {name:'징글벨', bpm:200, tr:12, bar:4, jingle:true, notes:'E4/1 E4/1 E4/2 E4/1 E4/1 E4/2 E4/1 G4/1 C4/1.5 D4/.5 E4/4 F4/1 F4/1 F4/1.5 F4/.5 F4/1 E4/1 E4/1 E4/.5 E4/.5 E4/1 D4/1 D4/1 E4/1 D4/2 G4/2 E4/1 E4/1 E4/2 E4/1 E4/1 E4/2 E4/1 G4/1 C4/1.5 D4/.5 E4/4 F4/1 F4/1 F4/1.5 F4/.5 F4/1 E4/1 E4/1 E4/.5 E4/.5 G4/1 G4/1 F4/1 D4/1 C4/4 R/2'},
+  {name:'위 위시 유 어 메리 크리스마스', bpm:170, tr:12, bar:3, jingle:true, notes:'D4/1 G4/1 G4/.5 A4/.5 G4/.5 F#4/.5 E4/1 E4/1 E4/1 A4/1 A4/.5 B4/.5 A4/.5 G4/.5 F#4/1 D4/1 D4/1 B4/1 B4/.5 C5/.5 B4/.5 A4/.5 G4/1 E4/1 D4/.5 D4/.5 E4/1 A4/1 F#4/1 G4/3 R/2'},
+  {name:'기쁘다 구주 오셨네', bpm:150, tr:12, bar:4, jingle:false, notes:'C5/2 B4/1.5 A4/.5 G4/3 F4/1 E4/2 D4/2 C4/3 G4/1 A4/3 A4/1 B4/3 B4/1 C5/6 C5/1 C5/1 B4/1 A4/1 G4/1 G4/1.5 F4/.5 E4/1 C5/1 C5/1 B4/1 A4/1 G4/1 G4/1.5 F4/.5 E4/1 E4/1 E4/1 E4/1 E4/1 E4/.5 F4/.5 G4/3 F4/.5 E4/.5 D4/1 D4/1 D4/1 D4/.5 E4/.5 F4/3 E4/.5 D4/.5 C4/1 C5/2 A4/1 G4/1.5 F4/.5 E4/1 F4/1 E4/2 D4/2 C4/4 R/2'},
+  {name:'덱 더 홀', bpm:150, tr:12, bar:4, jingle:true, notes:'G4/1.5 F4/.5 E4/1 D4/1 C4/1 D4/1 E4/1 C4/1 D4/.5 E4/.5 F4/.5 D4/.5 E4/1.5 D4/.5 C4/1 B3/1 C4/2 R/1 G4/1.5 F4/.5 E4/1 D4/1 C4/1 D4/1 E4/1 C4/1 D4/.5 E4/.5 F4/.5 D4/.5 E4/1.5 D4/.5 C4/1 B3/1 C4/3 R/2'},
+  {name:'고요한 밤 거룩한 밤', bpm:96, tr:12, bar:3, jingle:false, notes:'G4/1.5 A4/.5 G4/1 E4/3 G4/1.5 A4/.5 G4/1 E4/3 D5/2 D5/1 B4/3 C5/2 C5/1 G4/3 A4/2 A4/1 C5/1.5 B4/.5 A4/1 G4/1.5 A4/.5 G4/1 E4/3 A4/2 A4/1 C5/1.5 B4/.5 A4/1 G4/1.5 A4/.5 G4/1 E4/3 D5/2 D5/1 F5/1.5 D5/.5 B4/1 C5/3 E5/3 C5/1 G4/1 E4/1 G4/1.5 F4/.5 D4/1 C4/4 R/2'},
+  {name:'오 크리스마스 트리', bpm:110, tr:12, bar:3, jingle:false, notes:'C4/1 F4/1.5 F4/.5 F4/1.5 G4/1 A4/1.5 A4/.5 A4/2 A4/1 G4/1 A4/1 Bb4/2 E4/1 G4/1 F4/2 R/1 C5/1 C5/1 A4/1 D5/1.5 C5/.5 C5/1 Bb4/1 Bb4/1 G4/1 C5/1.5 Bb4/.5 Bb4/1 A4/2 C4/1 F4/1.5 F4/.5 F4/1.5 G4/1 A4/1.5 A4/.5 A4/2 A4/1 G4/1 A4/1 Bb4/2 E4/1 G4/1 F4/3 R/2'},
+  {name:'천사 찬송하기를', bpm:130, tr:12, bar:4, jingle:false, notes:'C4/1 F4/1 F4/1.5 E4/.5 F4/1 A4/1 A4/1 G4/1 C5/1 C5/1 C5/1.5 Bb4/.5 A4/1 G4/1 A4/2 C4/1 F4/1 F4/1.5 E4/.5 F4/1 A4/1 A4/1 G4/1 C5/1 G4/1 G4/1.5 E4/.5 E4/1 D4/1 C4/2 C5/1 C5/1 C5/1 F4/1 Bb4/1 A4/1 A4/2 C5/1 C5/1 C5/1 F4/1 Bb4/1 A4/1 A4/2 D5/1.5 D5/.5 D5/1 C5/1 Bb4/1 A4/1 Bb4/2 G4/1 A4/.5 Bb4/.5 C5/1.5 F4/.5 F4/1 G4/1 F4/3 R/2'},
+  {name:'참 반가운 신도여', bpm:120, tr:12, bar:4, jingle:false, notes:'G4/1 G4/2 D4/1 G4/1 A4/2 D4/2 B4/1 A4/1 B4/1 C5/1 B4/2 A4/1 G4/1 G4/2 F#4/1 E4/1 F#4/1 G4/1 A4/1 B4/1 F#4/2 E4/1.5 D4/.5 D4/3 R/1 D5/2 C5/1 B4/1 C5/2 B4/2 A4/1 B4/1 G4/1 A4/1 F#4/1.5 E4/.5 D4/2 G4/1 G4/1 F#4/1 G4/1 A4/1 G4/2 D4/1 B4/1 B4/1 A4/1 B4/1 C5/1 B4/2 A4/1 B4/1 C5/1 B4/1 A4/1 G4/1 F#4/2 G4/1 C5/1 B4/2 A4/1.5 G4/.5 G4/4 R/2'},
+  {name:'저 들 밖에 한밤중에', bpm:130, tr:12, bar:3, jingle:false, notes:'E4/.5 D4/.5 C4/1.5 D4/.5 E4/.5 F4/.5 G4/2 A4/.5 B4/.5 C5/1 B4/1 A4/1 G4/2 A4/.5 B4/.5 C5/1 B4/1 A4/1 G4/1 A4/1 B4/1 C5/1 G4/1 F4/1 E4/2 E4/.5 D4/.5 C4/1.5 D4/.5 E4/.5 F4/.5 G4/2 C5/.5 B4/.5 A4/2 A4/1 G4/3 E4/.5 D4/.5 C4/1.5 D4/.5 E4/.5 F4/.5 G4/2 C5/.5 B4/.5 A4/2 A4/1 G4/2 C5/1 B4/1 A4/1 G4/1 A4/1 B4/1 C5/1 G4/1 F4/1 E4/3 R/2'},
+  {name:'천사들의 노래가', bpm:130, tr:12, bar:4, jingle:false, notes:'A4/1 A4/1 A4/1 C5/1 C5/1.5 Bb4/.5 A4/2 A4/1 G4/1 A4/1 C5/1 A4/1.5 G4/.5 F4/2 A4/1 A4/1 A4/1 C5/1 C5/1.5 Bb4/.5 A4/2 A4/1 G4/1 A4/1 C5/1 A4/1.5 G4/.5 F4/2 C5/3 D5/.5 C5/.5 Bb4/.5 A4/.5 Bb4/3 C5/.5 Bb4/.5 A4/.5 G4/.5 A4/3 Bb4/.5 A4/.5 G4/.5 F4/.5 G4/1.5 C4/.5 C4/1 F4/1 G4/1 A4/1 Bb4/1 A4/2 G4/2 C5/3 D5/.5 C5/.5 Bb4/.5 A4/.5 Bb4/3 C5/.5 Bb4/.5 A4/.5 G4/.5 A4/3 Bb4/.5 A4/.5 G4/.5 F4/.5 G4/1.5 C4/.5 C4/1 F4/1 G4/1 A4/1 Bb4/1 A4/2 G4/2 F4/4 R/2'}
 ]};
 function ac(){ if(!MUS.ctx) MUS.ctx=new (window.AudioContext||window.webkitAudioContext)(); if(MUS.ctx.state==='suspended') MUS.ctx.resume(); return MUS.ctx; }
 function freq(n,tr){ const m=n.match(/^([A-G])(#|b)?(\d)$/); const s={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0); return 440*Math.pow(2,(12*(+m[3]+1)+s+tr-69)/12); }
@@ -1316,17 +1340,36 @@ function bell(c,out,f,t,d,amp=1){
     o.connect(g); g.connect(out); o.start(t); o.stop(t+Math.max(.3,d*1.1)+.05);
   });
 }
+let noiseBuf=null;
+function sleigh(c,out,t){
+  if(!noiseBuf){ noiseBuf=c.createBuffer(1,c.sampleRate*.25,c.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3); }
+  const src=c.createBufferSource(), hp=c.createBiquadFilter(), g=c.createGain();
+  src.buffer=noiseBuf; hp.type='highpass'; hp.frequency.value=6500; g.gain.value=.16;
+  src.connect(hp); hp.connect(g); g.connect(out); src.start(t);
+}
 function playSong(i){
   stopMusic(); MUS.idx=((i%MUS.list.length)+MUS.list.length)%MUS.list.length; const s=MUS.list[MUS.idx]; MUS.playing=true;
-  if(s.url){ const a=new Audio(s.url); a.volume=MUS.vol; a.onended=()=>MUS.playing&&playSong(MUS.idx+1); a.play().catch(()=>{}); MUS.audio=a; }
+  if(s.url){ const a=new Audio(s.url); a.volume=MUS.vol; a.onended=()=>MUS.playing&&playSong(nextIdx()); a.play().catch(()=>{}); MUS.audio=a; }
   else{
     const c=ac(), g=c.createGain(); g.gain.value=MUS.vol*.6; g.connect(c.destination); MUS.gain=g;
-    let t=c.currentTime+.15; const spb=60/s.bpm;
-    s.notes.trim().split(/\s+/).forEach(tok=>{ const [n,b]=tok.split('/'); const d=parseFloat(b)*spb; if(n!=='R') bell(c,g,freq(n,s.tr||0),t,d); t+=d; });
-    MUS.timer=setTimeout(()=>MUS.playing&&playSong(MUS.idx+1), (t-c.currentTime)*1000+400);
+    // 살짝 울리는 메아리
+    const dl=c.createDelay(), fb=c.createGain(), wet=c.createGain(); dl.delayTime.value=.27; fb.gain.value=.28; wet.gain.value=.3;
+    const mel=c.createGain(); mel.connect(g); mel.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(g);
+    let t=c.currentTime+.15, beat=0; const spb=60/s.bpm, bar=s.bar||4;
+    s.notes.trim().split(/\s+/).forEach(tok=>{
+      const [n,b]=tok.split('/'), bl=parseFloat(b), d=bl*spb;
+      if(n!=='R'){
+        bell(c,mel,freq(n,s.tr||0),t,d);
+        if(Math.abs(beat%bar)<.01) bell(c,g,freq(n,(s.tr||0)-24),t,Math.min(d*1.5,spb*bar),.55);   // 마디 첫 음에 낮은 소리
+      }
+      if(s.jingle) for(let k=Math.ceil(beat-1e-6);k<beat+bl-1e-6;k++) sleigh(c,g,t+(k-beat)*spb);
+      t+=d; beat+=bl;
+    });
+    MUS.timer=setTimeout(()=>MUS.playing&&playSong(nextIdx()), (t-c.currentTime)*1000+600);
   }
   renderSongs();
 }
+const nextIdx = () => MUS.shuffle ? Math.floor(Math.random()*MUS.list.length) : MUS.idx+1;
 function stopMusic(){
   MUS.playing=false; clearTimeout(MUS.timer);
   if(MUS.gain){ const g=MUS.gain; g.gain.setTargetAtTime(0,MUS.ctx.currentTime,.05); setTimeout(()=>g.disconnect(),400); MUS.gain=null; }
@@ -1342,6 +1385,7 @@ $('#mX').onclick=()=>$('#mus').hidden=true;
 $('#mAdd').onclick=()=>$('#mFile').click();
 $('#mFile').onchange=e=>{ [...e.target.files].forEach(f=>MUS.list.push({name:f.name.replace(/\.[^.]+$/,''), url:URL.createObjectURL(f)})); renderSongs(); e.target.value=''; };
 $('#mVol').oninput=e=>{ MUS.vol=+e.target.value; if(MUS.gain) MUS.gain.gain.value=MUS.vol*.6; if(MUS.audio) MUS.audio.volume=MUS.vol; };
+$('#mShuf').onclick=()=>{ MUS.shuffle=!MUS.shuffle; $('#mShuf').classList.toggle('on',MUS.shuffle); };
 $('#mAuto').onclick=()=>{ MUS.auto=!MUS.auto; $('#mAuto').classList.toggle('on',MUS.auto); };
 
 /* ═════════ 효과음 ═════════ */
