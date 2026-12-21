@@ -182,10 +182,10 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .chip.ok{background:#cfeedd;font-weight:bold}
 .chip.off{opacity:.45}
 
-#bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#fff;border-radius:999px;padding:8px;display:flex;gap:6px;box-shadow:0 6px 24px #0004;z-index:100}
+#bar{position:fixed;left:0;top:0;background:#fff;border-radius:999px;padding:8px;display:flex;gap:6px;box-shadow:0 6px 24px #0004;z-index:100}
 #bar button{width:48px;height:48px;border-radius:50%;font-size:22px;background:#f2f4f2}
 #bar button:hover{background:#e2f2e8}
-#colPop{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#fff;border-radius:22px;padding:10px;display:flex;gap:8px;box-shadow:0 6px 24px #0004;z-index:101}
+#colPop{position:fixed;left:0;top:0;background:#fff;border-radius:22px;padding:10px;display:flex;gap:8px;box-shadow:0 6px 24px #0004;z-index:101}
 #colPop button{width:64px;height:72px;border-radius:14px;background:#eef3ee;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
 #colPop button.white{background:#9fb8ad}
 #colPop button.on{border-color:var(--g2)}
@@ -1042,7 +1042,7 @@ function renderOrns(){
     place(el,o);
   }
   shown.forEach(tid=>{ const st=stages[tid]; if(st) st.lab.innerHTML=`<span class="nm">${st.name}</span>${st.k*W>230?`<small>장식 ${cnt[tid]||0}개</small>`:''}`; });
-  if(sel && !els[sel]) select(null);
+  if(sel && !els[sel]) select(null); else if(sel) requestAnimationFrame(positionBar);
   updateTray(); updateCounts(); applyWait();
 }
 function mkOrn(id){
@@ -1076,7 +1076,7 @@ function bindOrn(el){
     if(!drag || drag.el!==el) return;
     if(frozen()){ drag=null; el.classList.remove('lift','out'); return; }
     const p=toStage(e,drag.st); drag.x=p.x+drag.dx; drag.y=p.y+drag.dy; drag.moved=true;
-    el.style.left=drag.x+'px'; el.style.top=drag.y+'px';
+    el.style.left=drag.x+'px'; el.style.top=drag.y+'px'; positionBar();
     el.classList.toggle('out', !inStage(e,drag.st));
     const now=performance.now();
     if(now-drag.last>70){ drag.last=now; DB.update(P('orns/'+drag.id), {x:r1(drag.x), y:r1(drag.y)}); }
@@ -1098,13 +1098,14 @@ function bindOrn(el){
 function scaleOrn(id,f){ const o=orns[id]; if(!o) return; DB.update(P('orns/'+id), {s:r1(clamp((o.s||1)*f,.4,3)*10)/10}); }
 function rotOrn(id,d){ const o=orns[id]; if(!o) return; DB.update(P('orns/'+id), {r:((o.r||0)+d)%360}); }
 // 장식 색 바꾸기: 0=원래 색, 숫자=색상 돌리기, -1=흰색
-const ORN_COLORS=[[0,'원래 색'],[60,''],[120,''],[180,''],[240,''],[300,''],[-1,'흰색']];
-const ornFilter = h => h===-1 ? 'grayscale(1) contrast(.55) brightness(1.9)' : (h ? `hue-rotate(${h}deg)` : '');
+const ORN_COLORS=[[0,'원래 색'],[-2,'노랑'],[120,''],[180,''],[240,''],[300,''],[-1,'흰색']];
+const ornFilter = h => h===-1 ? 'grayscale(1) contrast(.55) brightness(1.9)' : h===-2 ? 'grayscale(1) sepia(1) saturate(6) hue-rotate(14deg) brightness(1.3)' : (h ? `hue-rotate(${h}deg)` : '');
 function setOrnColor(id,h){ if(!orns[id]) return; DB.update(P('orns/'+id), {h}); sfx('pop'); }
 function toggleColPop(force){
   const pop=$('#colPop'), show = force!==undefined ? force : pop.hidden;
   pop.hidden = !(show && sel && orns[sel]); if(pop.hidden) return;
   const cur=orns[sel].h||0, src=IMG(sel);
+  requestAnimationFrame(positionBar);
   pop.innerHTML = ORN_COLORS.map(([h,label])=>`<button data-h="${h}" class="${h===cur?'on':''} ${h===-1?'white':''}" title="${label||'색 바꾸기'}"><img src="${src}" alt="" style="filter:${ornFilter(h)}">${label?`<small>${label}</small>`:''}</button>`).join('');
 }
 $('#colPop').onclick=e=>{ const b=e.target.closest('button'); if(!b||!sel) return; setOrnColor(sel,+b.dataset.h); toggleColPop(true); };
@@ -1119,7 +1120,19 @@ function select(id){
   Object.entries(els).forEach(([k,el])=>el.classList.toggle('sel', k===id));
   $('#bar').hidden = !id;
   if(!id) $('#colPop').hidden=true; else if(!$('#colPop').hidden) toggleColPop(true);
+  requestAnimationFrame(positionBar);
 }
+// 선택한 장식 바로 아래에 도구 메뉴 띄우기 (아래가 모자라면 위에)
+function positionBar(){
+  const bar=$('#bar'); if(!sel || !els[sel] || bar.hidden) return;
+  const r=els[sel].firstChild.getBoundingClientRect(), bw=bar.offsetWidth, bh=bar.offsetHeight;
+  let x=clamp(r.left+r.width/2-bw/2, 8, innerWidth-bw-8), y=r.bottom+14;
+  const pop=$('#colPop'), ph=pop.hidden?0:pop.offsetHeight+8;
+  if(y+bh+ph>innerHeight-8) y=Math.max(8, r.top-bh-ph-14);
+  bar.style.left=x+'px'; bar.style.top=y+'px';
+  if(!pop.hidden){ const pw=pop.offsetWidth; pop.style.left=clamp(r.left+r.width/2-pw/2, 8, innerWidth-pw-8)+'px'; pop.style.top=(y+bh+8)+'px'; }
+}
+addEventListener('resize', ()=>requestAnimationFrame(positionBar));
 $('#bMinus').onclick=()=>sel&&scaleOrn(sel,1/1.15);
 $('#bPlus').onclick=()=>sel&&scaleOrn(sel,1.15);
 $('#bL').onclick=()=>sel&&rotOrn(sel,-15);
