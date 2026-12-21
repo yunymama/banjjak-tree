@@ -982,7 +982,15 @@ const STK = {
 };
 const STK_KEYS = Object.keys(STK);
 const stkCache = {};
-function stickerURL(k){ return stkCache[k] || (stkCache[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">${STK[k]||STK.bauble}</svg>`)); }
+function stickerURL(k,tint){ const key=k+(tint||''); if(stkCache[key]) return stkCache[key];
+  let body=STK[k]||STK.bauble;
+  if(tint && k==='snow') body=body.replace(/stroke="#ffffff"/g,`stroke="${tint}"`).replace('<circle cx="50" cy="50" r="7" fill="#fff"/>',`<circle cx="50" cy="50" r="7" fill="${tint}"/>`);
+  return stkCache[key]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200">${body}</svg>`); }
+// 눈꽃처럼 하얀 장식은 필터 대신 눈꽃 자체 색을 바꿔요
+const SNOW_TINT={'-2':'#ffd84a','60':'#ffd84a','120':'#7ed98f','180':'#5fd6d6','240':'#7fa8ff','300':'#d58cff'};
+const tintable = id => imgs[id]==='stk:snow';
+const ornSrc = (id,h) => tintable(id) && SNOW_TINT[h] ? stickerURL('snow',SNOW_TINT[h]) : IMG(id);
+const ornFilt = (id,h) => tintable(id) ? '' : ornFilter(h);
 const resolveImg = v => (typeof v==='string' && v.startsWith('stk:')) ? stickerURL(v.slice(4)) : v;
 const IMG = id => resolveImg(imgs[id]);
 
@@ -1096,9 +1104,10 @@ function mkOrn(id){
 function place(el,o){
   el.style.left=o.x+'px'; el.style.top=o.y+'px'; el.style.zIndex=o.z||1;
   el.style.transform=`translate(-50%,-50%) rotate(${o.r||0}deg) scale(${o.s||1})`;
-  const im=el.firstChild;
-  const noGlow = imgs[el.dataset.id]==='stk:snow';
-  im.style.filter=`${ornFilter(o.h)} ${lightsOn&&!noGlow?'drop-shadow(0 0 8px rgba(255,236,150,.95))':'drop-shadow(0 3px 3px rgba(0,0,0,.25))'}`;
+  const im=el.firstChild, id=el.dataset.id;
+  const noGlow = tintable(id), want=ornSrc(id,o.h);
+  if(im.dataset.src!==want){ im.dataset.src=want; im.src=want; }
+  im.style.filter=`${ornFilt(id,o.h)} ${lightsOn&&!noGlow?'drop-shadow(0 0 8px rgba(255,236,150,.95))':'drop-shadow(0 3px 3px rgba(0,0,0,.25))'}`;
   el.classList.toggle('tw', !!o.tw);
   el.classList.toggle('mine', canEdit(o));
   el.classList.toggle('sel', sel===el.dataset.id);
@@ -1147,7 +1156,7 @@ function toggleColPop(force){
   pop.hidden = !(show && sel && orns[sel]); if(pop.hidden) return;
   const cur=orns[sel].h||0, src=IMG(sel);
   requestAnimationFrame(positionBar);
-  pop.innerHTML = ORN_COLORS.map(([h,label])=>`<button data-h="${h}" class="${h===cur?'on':''} ${h===-1?'white':''}" title="${label||'색 바꾸기'}"><img src="${src}" alt="" style="filter:${ornFilter(h)}">${label?`<small>${label}</small>`:''}</button>`).join('');
+  pop.innerHTML = ORN_COLORS.map(([h,label])=>`<button data-h="${h}" class="${h===cur?'on':''} ${h===-1?'white':''}" title="${label||'색 바꾸기'}"><img src="${ornSrc(sel,h)}" alt="" style="filter:${ornFilt(sel,h)}">${label?`<small>${label}</small>`:''}</button>`).join('');
 }
 $('#colPop').onclick=e=>{ const b=e.target.closest('button'); if(!b||!sel) return; setOrnColor(sel,+b.dataset.h); toggleColPop(true); };
 function twinkle(id){ const o=orns[id]; if(!o) return; DB.update(P('orns/'+id), {tw:!o.tw}); sfx(o.tw?'pop':'shine'); }
@@ -1450,10 +1459,10 @@ async function treeCanvas(tid){
   const bg=await loadImg(url); URL.revokeObjectURL(url); if(bg) x.drawImage(bg,0,0,W,H);
   const list=Object.entries(orns).filter(([id,o])=>o.p&&imgs[id]&&ornTree(o)===tid).sort((a,b)=>(a[1].z||0)-(b[1].z||0));
   for(const [id,o] of list){
-    const im=await loadImg(IMG(id)); if(!im) continue;
+    const im=await loadImg(ornSrc(id,o.h)); if(!im) continue;
     const k=BASE/Math.max(im.width,im.height), w=im.width*k, h=im.height*k;
     x.save(); x.translate(o.x,o.y); x.rotate((o.r||0)*Math.PI/180); x.scale(o.s||1,o.s||1);
-    if(o.h) x.filter=ornFilter(o.h);
+    if(o.h && ornFilt(id,o.h)) x.filter=ornFilt(id,o.h);
     if(lightsOn && imgs[id]!=='stk:snow'){ x.shadowColor='rgba(255,236,150,.95)'; x.shadowBlur=16; }
     x.drawImage(im,-w/2,-h/2,w,h); x.restore();
   }
