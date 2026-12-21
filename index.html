@@ -301,7 +301,7 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
     <button id="shotBtn" hidden title="내 트리 사진 저장">📷</button>
     <button id="snd" title="효과음">🔔</button>
     <button id="musBtn" hidden title="노래">🎵</button>
-    <button id="fsBtn" hidden title="전체 화면">⛶</button>
+    <button id="fsBtn" hidden title="전체 화면">⛶ 전체 화면</button>
     <button id="menuBtn" class="hl" hidden>⚙️ 메뉴</button>
   </header>
   <div id="body">
@@ -659,7 +659,7 @@ async function enter(room, teacher, init){
   $('#home').hidden=true; $('#play').hidden=false;
   $('#codeTag').textContent = `반 코드 ${room}`;
   $('#meTag').innerHTML = isT ? '👩‍🏫 선생님' : `${avatar(me.a,26)} ${esc(me.n)}`;
-  ['#menuBtn','#musBtn','#fsBtn'].forEach(s=>$(s).hidden=!isT);
+  ['#menuBtn','#musBtn'].forEach(s=>$(s).hidden=!isT); $('#fsBtn').hidden=false;
   $('#shotBtn').hidden = isT; $('#play').classList.toggle('teacher', isT);
   $('#leftTag').hidden = isT;
   if(init) DB.update(P('state'), init);
@@ -1317,6 +1317,7 @@ $('#tShuffle').onclick=()=>{
 };
 $('#tMus').onclick=$('#musBtn').onclick=()=>{ $('#mus').hidden=!$('#mus').hidden; renderSongs(); };
 $('#fsBtn').onclick=()=>{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); };
+document.addEventListener('fullscreenchange',()=>{ $('#fsBtn').textContent = document.fullscreenElement ? '⛶ 작은 화면' : '⛶ 전체 화면'; setTimeout(layout,100); });
 $('#tClr').onclick=()=>{ if(confirm('모든 트리의 장식을 지울까요?')){ DB.remove(P('orns')); DB.remove(P('imgs')); } };
 $('#tNext').onclick=()=>{ if(confirm('이 반의 장식과 학생 명단을 모두 지우고 새로 시작할까요?')){ stopMusic(); const keep={mode:S.mode, teams:S.teams}; DB.remove(P('')); DB.set(P('state'), {...DEFAULT_STATE, ...keep, rs:Date.now()}); toast('다음 반을 맞을 준비가 됐어요'); } };
 $('#tBot').onclick=addBots;
