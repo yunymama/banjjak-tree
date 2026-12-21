@@ -420,7 +420,15 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 
 <script>
 /* ═════════ 설정 ═════════ */
-const FIREBASE_CONFIG = null;   // 교실 모드: { apiKey:"...", authDomain:"...", databaseURL:"...", projectId:"...", ... }
+const FIREBASE_CONFIG = {   // 교실 모드 (mjg-typing 프로젝트의 Realtime Database, xtree 칸만 사용)
+  apiKey: "AIzaSyDpiIssIi7xxIBUiWLGCvLLW58JmePdQUw",
+  authDomain: "mjg-typing.firebaseapp.com",
+  databaseURL: "https://mjg-typing-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "mjg-typing",
+  storageBucket: "mjg-typing.firebasestorage.app",
+  messagingSenderId: "846884302114",
+  appId: "1:846884302114:web:4cedcf631da1360ff9897b"
+};
 const TEACHER_PIN = '1225';     // 선생님 메뉴 비밀번호
 const W = 1280, H = 800, BASE = 92;
 const DEFAULT_STATE = {phase:'draw', lights:0, frz:false, cur:false, lim:10, rs:0, mode:'team', teams:1};
