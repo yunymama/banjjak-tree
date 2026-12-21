@@ -822,13 +822,16 @@ function buildTree(st){
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa9e2"/><stop offset=".75" stop-color="#cfe6fa"/><stop offset="1" stop-color="#f4e9d8"/></linearGradient>
     <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1440"/><stop offset="1" stop-color="#2b3f82"/></linearGradient>
-    <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#52bd84"/><stop class="tg2" offset="1" stop-color="#2a8a57"/></linearGradient>
+    <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#4fc183"/><stop class="tg2" offset="1" stop-color="#2f9a60"/></linearGradient>
     <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop class="mt1" offset="0" stop-color="#6e86ac"/><stop class="mt2" offset="1" stop-color="#9fb4d2"/></linearGradient>
     <filter id="halo" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
     <radialGradient id="starGlow"><stop offset="0" stop-color="#fff7d6" stop-opacity=".6"/><stop offset=".3" stop-color="#ffefb8" stop-opacity=".28"/><stop offset=".65" stop-color="#ffe8a0" stop-opacity=".08"/><stop offset="1" stop-color="#ffe8a0" stop-opacity="0"/></radialGradient>
     <radialGradient id="moonGlow"><stop offset=".45" stop-color="#fff4c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff4c2" stop-opacity="0"/></radialGradient>
     <radialGradient id="treeGlowG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#b8ffc9" stop-opacity=".5"/><stop offset=".5" stop-color="#7ee0a0" stop-opacity=".16"/><stop offset="1" stop-color="#7ee0a0" stop-opacity="0"/></radialGradient>
     ${BULB_COLORS.map((c,i)=>`<radialGradient id="bg${i}"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}<radialGradient id="bgDay"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fffbe6"/><stop offset="1" stop-color="#fffbe6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="starSilver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5dce6"/></linearGradient>
+    <linearGradient id="tShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".12"/><stop offset=".45" stop-color="#ffffff" stop-opacity="0"/><stop offset=".6" stop-color="#0f4d2e" stop-opacity="0"/><stop offset="1" stop-color="#0f4d2e" stop-opacity=".22"/></linearGradient>
+    <clipPath id="rHalf"><rect x="640" y="0" width="640" height="800"/></clipPath><clipPath id="lHalf"><rect x="0" y="0" width="640" height="800"/></clipPath>
     <linearGradient id="starFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff59a"/><stop offset="1" stop-color="#ffd23a"/></linearGradient>
     <radialGradient id="snowBall" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4f8fd"/><stop offset="1" stop-color="#d9e6f4"/></radialGradient>
     <mask id="moonCut" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="800"><rect x="1080" y="60" width="140" height="140" fill="#fff"/><circle cx="1126" cy="113" r="42" fill="#000"/></mask>
@@ -857,7 +860,7 @@ function buildTree(st){
   <rect class="dimRect" width="${W}" height="${H}" fill="#1a2a6e" opacity="0"/>
   <g class="moon" opacity="0"><circle cx="1150" cy="135" r="46" fill="#fff1bd" mask="url(#moonCut)"/></g>
   <path d="M606 650 H674 L684 752 Q640 760 596 752 Z" fill="#8a5632" stroke="#5e3a20" stroke-width="3"/>
-  ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const p=tierPath(top,bot,hw,n); return `<path class="tshadow" d="${p}" fill="#1f6b45" transform="translate(0 12)"/><path d="${p}" fill="url(#tg)" stroke="#23774a" stroke-width="2"/>${tex[tiers.length-1-i]}`; }).join('')}
+  ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const p=tierPath(top,bot,hw,n); return `<path class="tshadow" d="${p}" fill="#1f6b45" transform="translate(0 12)"/><path d="${p}" fill="url(#tg)" stroke="#23774a" stroke-width="2"/><path d="${p}" fill="url(#tShade)"/>${tex[tiers.length-1-i]}`; }).join('')}
   ${tiers.map(([top,bot,hw])=>{ const y=bot-46, w=edgeAt(top,bot,hw,y)*1.1; return `<path class="gar" d="M${(640-w).toFixed(1)} ${y} Q640 ${y+46} ${(640+w).toFixed(1)} ${y}" fill="none" stroke="#1f3a2c" stroke-width="2.2" opacity=".9"/>`; }).join('')}
   <g class="halosG" filter="url(#halo)" opacity="0"></g>
   <g class="bulbsG"></g>
@@ -890,7 +893,7 @@ function buildTree(st){
     </g>
   </g>
   <circle class="starHalo" cx="640" cy="76" r="180" fill="url(#starGlow)" opacity="0"/>
-  <g class="star"><polygon points="${starPts(640,76,44,22)}" fill="url(#starFill)" stroke="#f2ae00" stroke-width="4" stroke-linejoin="round"/></g>
+  <g class="star"><polygon class="starP" points="${starPts(640,76,44,22)}" fill="url(#starSilver)" stroke="#aeb9c6" stroke-width="4" stroke-linejoin="round"/></g>
   <text class="svgTitle" x="24" y="${H-22}" font-family="Jua, sans-serif" font-size="26" fill="#6b8a9e"></text>`;
   st.title=s.querySelector('.svgTitle');
   const bg=s.querySelector('.bulbsG'), hg=s.querySelector('.halosG');
@@ -927,7 +930,8 @@ function nightify(st){
   const on=lightsOn, s=st.svg, q=c=>s.querySelector(c), op=(c,v)=>q(c).setAttribute('opacity',v);
   op('.nightRect', on?.95:0); op('.starsG', on?1:0); op('.moon', on?1:0); op('.dimRect', on?.42:0);
   op('.halosG', on?1:0); op('.starHalo', on?1:0); op('.smEyes', on?0:1); op('.smHappy', on?1:0);
-  q('.tg1').setAttribute('stop-color', on?'#3f9f6c':'#52bd84'); q('.tg2').setAttribute('stop-color', on?'#1d5f3f':'#2a8a57');
+  q('.tg1').setAttribute('stop-color', on?'#3f9f6c':'#4fc183'); q('.tg2').setAttribute('stop-color', on?'#1d5f3f':'#2f9a60');
+  const sp=q('.starP'); sp.setAttribute('fill', on?'url(#starFill)':'url(#starSilver)'); sp.setAttribute('stroke', on?'#f2ae00':'#aeb9c6');
   q('.mt1').setAttribute('stop-color', on?'#4a5a8e':'#6e86ac'); q('.mt2').setAttribute('stop-color', on?'#7383b4':'#9fb4d2');
   s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#123f2c':'#1f6b45'));
   
