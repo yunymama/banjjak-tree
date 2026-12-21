@@ -783,16 +783,16 @@ function makeStage(tid){
   return st;
 }
 function tierPath(top,bot,hw,n){
-  let d=`M640 ${top} Q${640+hw*0.32} ${top+(bot-top)*0.55} ${640+hw} ${bot}`;
+  let d=`M640 ${top} Q${640+hw*0.42} ${top+(bot-top)*0.55} ${640+hw} ${bot}`;
   const w=2*hw/n;
-  for(let k=0;k<n;k++){ const x0=640+hw-k*w; d+=` Q${(x0-w/2).toFixed(1)} ${bot+24} ${(x0-w).toFixed(1)} ${bot}`; }
-  return d+` Q${640-hw*0.32} ${top+(bot-top)*0.55} 640 ${top} Z`;
+  for(let k=0;k<n;k++){ const x0=640+hw-k*w; d+=` Q${(x0-w/2).toFixed(1)} ${bot+34} ${(x0-w).toFixed(1)} ${bot}`; }
+  return d+` Q${640-hw*0.42} ${top+(bot-top)*0.55} 640 ${top} Z`;
 }
 function buildTree(st){
   const s=st.svg, rnd=Math.random;
-  const tiers=[[66,214,128,5],[140,318,192,7],[234,438,254,9],[340,566,318,11],[458,700,380,13]];
+  const tiers=[[66,214,128,4],[140,318,192,5],[234,438,254,6],[340,566,318,7],[458,700,380,8]];
   // 층 옆선(곡선)에서 y 높이의 가로 반폭
-  const edgeAt=(top,bot,hw,y)=>{ let lo=0,hi=1; const cy=top+(bot-top)*0.55; for(let k=0;k<30;k++){ const t=(lo+hi)/2, yy=(1-t)*(1-t)*top+2*(1-t)*t*cy+t*t*bot; if(yy<y) lo=t; else hi=t; } const t=(lo+hi)/2; return 2*(1-t)*t*hw*0.32+t*t*hw; };
+  const edgeAt=(top,bot,hw,y)=>{ let lo=0,hi=1; const cy=top+(bot-top)*0.55; for(let k=0;k<30;k++){ const t=(lo+hi)/2, yy=(1-t)*(1-t)*top+2*(1-t)*t*cy+t*t*bot; if(yy<y) lo=t; else hi=t; } const t=(lo+hi)/2; return 2*(1-t)*t*hw*0.42+t*t*hw; };
   let stars=''; for(let i=0;i<80;i++) stars+=`<circle cx="${rnd()*W|0}" cy="${rnd()*480|0}" r="${(rnd()*2+.8).toFixed(1)}" fill="#fff" opacity="${(rnd()*.5+.5).toFixed(2)}"/>`;
   // 돌담
   // 제주 돌담 (검은 현무암 + 위에 쌓인 눈)
@@ -806,12 +806,16 @@ function buildTree(st){
     }
   });
   // 나뭇잎 결
-  const tex=tiers.map(([top,bot,hw])=>{ let t=''; for(let i=0;i<9;i++){ const y=top+(bot-top)*(0.35+rnd()*0.55), half=(y-top)/(bot-top)*hw*0.8, x=640+(rnd()*2-1)*half; t+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} q2 9 -1 16" stroke="#2c8a55" stroke-width="3" stroke-linecap="round" fill="none" opacity=".55"/>`; } return t; });
+  // 솔잎 결: 가운데에서 바깥쪽 아래로 비스듬한 짧은 선
+  const tex=tiers.map(([top,bot,hw])=>{ let t=''; const N=Math.round(hw/7);
+    for(let i=0;i<N;i++){ const f=0.3+rnd()*0.68, y=top+(bot-top)*f, half=edgeAt(top,bot,hw,y)*0.85, x=640+(rnd()*2-1)*half, d=x<640?-1:1, L=8+rnd()*8;
+      const light=rnd()<.6; t+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} l${(d*L*0.45).toFixed(1)} ${L.toFixed(1)}" stroke="${light?'#8fe2b1':'#1c6a43'}" stroke-width="3" stroke-linecap="round" fill="none" opacity="${light?.35:.4}"/>`; }
+    return t; });
   s.innerHTML = `
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa9e2"/><stop offset=".75" stop-color="#cfe6fa"/><stop offset="1" stop-color="#f4e9d8"/></linearGradient>
     <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1440"/><stop offset="1" stop-color="#2b3f82"/></linearGradient>
-    <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#5fcf8a"/><stop class="tg2" offset="1" stop-color="#34a465"/></linearGradient>
+    <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#52bd84"/><stop class="tg2" offset="1" stop-color="#2a8a57"/></linearGradient>
     <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop class="mt1" offset="0" stop-color="#6e86ac"/><stop class="mt2" offset="1" stop-color="#9fb4d2"/></linearGradient>
     <filter id="halo" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
     <radialGradient id="starGlow"><stop offset="0" stop-color="#fff7c8" stop-opacity=".9"/><stop offset=".45" stop-color="#ffe8a0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe8a0" stop-opacity="0"/></radialGradient>
@@ -844,7 +848,7 @@ function buildTree(st){
   <rect class="dimRect" width="${W}" height="${H}" fill="#1a2a6e" opacity="0"/>
   <g class="moon" opacity="0"><circle cx="1150" cy="135" r="46" fill="#fff1bd" mask="url(#moonCut)"/></g>
   <path d="M606 650 H674 L684 752 Q640 760 596 752 Z" fill="#8a5632" stroke="#5e3a20" stroke-width="3"/>
-  ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const p=tierPath(top,bot,hw,n); return `<path class="tshadow" d="${p}" fill="#247a4a" transform="translate(0 9)"/><path d="${p}" fill="url(#tg)" stroke="#2b8a53" stroke-width="2"/>${tex[3-i]}`; }).join('')}
+  ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const p=tierPath(top,bot,hw,n); return `<path class="tshadow" d="${p}" fill="#1f6b45" transform="translate(0 12)"/><path d="${p}" fill="url(#tg)" stroke="#23774a" stroke-width="2"/>${tex[tiers.length-1-i]}`; }).join('')}
   ${tiers.map(([top,bot,hw])=>{ const y=bot-46, w=edgeAt(top,bot,hw,y)*1.1; return `<path class="gar" d="M${(640-w).toFixed(1)} ${y} Q640 ${y+46} ${(640+w).toFixed(1)} ${y}" fill="none" stroke="#1f3a2c" stroke-width="2.2" opacity=".9"/>`; }).join('')}
   <g class="halosG" filter="url(#halo)" opacity="0"></g>
   <g class="bulbsG"></g>
@@ -908,9 +912,9 @@ function nightify(st){
   const on=lightsOn, s=st.svg, q=c=>s.querySelector(c), op=(c,v)=>q(c).setAttribute('opacity',v);
   op('.nightRect', on?.95:0); op('.starsG', on?1:0); op('.moon', on?1:0); op('.dimRect', on?.42:0);
   op('.halosG', on?1:0); op('.starHalo', on?1:0); op('.smEyes', on?0:1); op('.smHappy', on?1:0);
-  q('.tg1').setAttribute('stop-color', on?'#4cb27b':'#5fcf8a'); q('.tg2').setAttribute('stop-color', on?'#226f4a':'#34a465');
+  q('.tg1').setAttribute('stop-color', on?'#3f9f6c':'#52bd84'); q('.tg2').setAttribute('stop-color', on?'#1d5f3f':'#2a8a57');
   q('.mt1').setAttribute('stop-color', on?'#4a5a8e':'#6e86ac'); q('.mt2').setAttribute('stop-color', on?'#7383b4':'#9fb4d2');
-  s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#17513a':'#247a4a'));
+  s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#123f2c':'#1f6b45'));
   const sr=q('.star'); on?sr.setAttribute('filter','url(#glow)'):sr.removeAttribute('filter');
   s.classList.toggle('lit', on);
   st.title.setAttribute('fill', on?'#c9d6ff':'#6b8a9e');
