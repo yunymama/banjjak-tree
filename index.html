@@ -115,7 +115,7 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .cell{position:absolute}
 .cell .stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px #0006}
 .cell .tsvg,.cell .orns,.cell .curs{position:absolute;inset:0}
-.tsvg .bulbsG circle,.tsvg .halosG circle{transition:opacity .45s ease-in-out,r .45s ease-in-out}
+.tsvg .bulbsG circle,.tsvg .halosG circle{transition:opacity 1.2s ease-in-out,r 1.2s ease-in-out}
 .tsvg .star{transform-box:fill-box;transform-origin:50% 55%;animation:starBob 2.6s ease-in-out infinite}
 @keyframes starBob{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.09)}}
 .tsvg.lit .star{animation-duration:1.6s}
@@ -454,7 +454,7 @@ figcaption{font-family:'Jua';font-size:15px;margin-top:6px}
   <div id="songs"></div>
   <button class="pb" id="mAdd" style="width:100%">📁 내 노래 파일 열기</button>
   <input type="file" id="mFile" accept="audio/*" multiple hidden>
-  <div class="mrow">소리 <input type="range" id="mVol" min="0" max="1" step="0.05" value="0.6" style="flex:1"></div>
+  <div class="mrow">소리 <input type="range" id="mVol" min="0" max="1" step="0.05" value="0.5" style="flex:1"></div>
   <div class="mrow"><button class="pb" id="mStop" style="flex:1">⏹ 멈추기</button><button class="pb on" id="mAuto" style="flex:1">💡 불 켤 때 자동</button></div>
   <div class="mrow"><button class="pb" id="mShuf" style="flex:1">🔀 섞어서 듣기</button></div>
   <p class="small">오르골 멜로디에 반주(베이스·화음)가 함께 나와요. 한 곡이 끝나면 다음 곡으로 넘어가요. 노래는 이 컴퓨터에서만 나와요.</p>
@@ -858,7 +858,7 @@ function buildTree(st){
   // 솔잎 결: 가운데에서 바깥쪽 아래로 비스듬한 짧은 선
   const tex=tiers.map(([top,bot,hw])=>{ let t=''; const N=Math.round(hw/7);
     for(let i=0;i<N;i++){ const f=0.3+rnd()*0.68, y=top+(bot-top)*f, half=edgeAt(top,bot,hw,y)*0.85, x=640+(rnd()*2-1)*half, d=x<640?-1:1, L=8+rnd()*8;
-      const light=rnd()<.6; t+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} l${(d*L*0.45).toFixed(1)} ${L.toFixed(1)}" stroke="${light?'#8fe2b1':'#1c6a43'}" stroke-width="3" stroke-linecap="round" fill="none" opacity="${light?.35:.4}"/>`; }
+      const light=rnd()<.6; t+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} l${(d*L*0.45).toFixed(1)} ${L.toFixed(1)}" stroke="${light?'#a8ecc4':'#2f7d55'}" stroke-width="3" stroke-linecap="round" fill="none" opacity="${light?.2:.18}"/>`; }
     return t; });
   s.innerHTML = `
   <defs>
@@ -958,14 +958,15 @@ function starPts(cx,cy,R,r){ let p=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2
 function paintBulbs(){
   Object.values(stages).forEach(st=>st.bulbs.forEach(b=>{
     if(lightsOn){
-      // 밝기 0.2~1 사이로 반짝, 밝을수록 전구와 빛도 커져요
-      const v = Math.random()<.3 ? .2+Math.random()*.2 : .65+Math.random()*.35;
+      // 한 번에 절반 정도만 천천히 밝기가 바뀌어 부드럽게 반짝여요
+      if(b._v!==undefined && Math.random()<.5) return;
+      const v = Math.random()<.3 ? .35+Math.random()*.15 : .7+Math.random()*.3; b._v=v;
       b.setAttribute('fill', `url(#bg${b.dataset.gi})`); b.removeAttribute('stroke');
       b.style.opacity=v.toFixed(2); b.style.r=(5+5.5*v).toFixed(1)+'px';
       b._halo.style.opacity=v.toFixed(2); b._halo.style.r=(6+9*v).toFixed(1)+'px';
       b._core.style.opacity=0;
     } else {
-      b.setAttribute('fill','url(#bgDay)'); b.style.opacity=1; b.removeAttribute('stroke'); b.style.r='8px';
+      b._v=undefined; b.setAttribute('fill','url(#bgDay)'); b.style.opacity=1; b.removeAttribute('stroke'); b.style.r='8px';
       b._core.style.opacity=0;
     }
   }));
@@ -989,7 +990,7 @@ function setLights(on, instant){
 function applyNight(on){
   lightsOn=on; Object.values(stages).forEach(nightify);
   clearInterval(bulbTimer); paintBulbs();
-  if(on) bulbTimer=setInterval(paintBulbs, 700);
+  if(on) bulbTimer=setInterval(paintBulbs, 1100);
   renderOrns();
   if(on && isT && MUS.auto && !MUS.playing) playSong(MUS.idx);
 }
@@ -1599,7 +1600,7 @@ $('#homeGal').onclick=async()=>{
 };
 
 /* ═════════ 노래 (직접 만든 캐럴 멜로디) ═════════ */
-const MUS={ctx:null, gain:null, idx:0, playing:false, timer:null, audio:null, vol:.6, auto:true, shuffle:false, list:[
+const MUS={ctx:null, gain:null, idx:0, playing:false, timer:null, audio:null, vol:.5, auto:true, shuffle:false, list:[
   {name:'징글벨', key:'C', pick:0, bpm:200, tr:12, bar:4, jingle:true, notes:'E4/1 E4/1 E4/2 E4/1 E4/1 E4/2 E4/1 G4/1 C4/1.5 D4/.5 E4/4 F4/1 F4/1 F4/1.5 F4/.5 F4/1 E4/1 E4/1 E4/.5 E4/.5 E4/1 D4/1 D4/1 E4/1 D4/2 G4/2 E4/1 E4/1 E4/2 E4/1 E4/1 E4/2 E4/1 G4/1 C4/1.5 D4/.5 E4/4 F4/1 F4/1 F4/1.5 F4/.5 F4/1 E4/1 E4/1 E4/.5 E4/.5 G4/1 G4/1 F4/1 D4/1 C4/4 R/2'},
   {name:'위 위시 유 어 메리 크리스마스', key:'G', pick:1, bpm:170, tr:12, bar:3, jingle:true, notes:'D4/1 G4/1 G4/.5 A4/.5 G4/.5 F#4/.5 E4/1 E4/1 E4/1 A4/1 A4/.5 B4/.5 A4/.5 G4/.5 F#4/1 D4/1 D4/1 B4/1 B4/.5 C5/.5 B4/.5 A4/.5 G4/1 E4/1 D4/.5 D4/.5 E4/1 A4/1 F#4/1 G4/3 R/2'},
   {name:'기쁘다 구주 오셨네', key:'C', pick:0, bpm:150, tr:12, bar:4, jingle:false, notes:'C5/2 B4/1.5 A4/.5 G4/3 F4/1 E4/2 D4/2 C4/3 G4/1 A4/3 A4/1 B4/3 B4/1 C5/6 C5/1 C5/1 B4/1 A4/1 G4/1 G4/1.5 F4/.5 E4/1 C5/1 C5/1 B4/1 A4/1 G4/1 G4/1.5 F4/.5 E4/1 E4/1 E4/1 E4/1 E4/1 E4/.5 F4/.5 G4/3 F4/.5 E4/.5 D4/1 D4/1 D4/1 D4/.5 E4/.5 F4/3 E4/.5 D4/.5 C4/1 C5/2 A4/1 G4/1.5 F4/.5 E4/1 F4/1 E4/2 D4/2 C4/4 R/2'},
@@ -1719,7 +1720,7 @@ $('#mStop').onclick=stopMusic;
 $('#mX').onclick=()=>$('#mus').hidden=true;
 $('#mAdd').onclick=()=>$('#mFile').click();
 $('#mFile').onchange=e=>{ [...e.target.files].forEach(f=>MUS.list.push({name:f.name.replace(/\.[^.]+$/,''), url:URL.createObjectURL(f)})); renderSongs(); e.target.value=''; };
-$('#mVol').oninput=e=>{ MUS.vol=+e.target.value; if(MUS.gain) MUS.gain.gain.value=MUS.vol*.6; if(MUS.audio) MUS.audio.volume=MUS.vol; };
+$('#mVol').oninput=e=>{ MUS.vol=+e.target.value; if(MUS.gain) MUS.gain.gain.value=MUS.vol*.55; if(MUS.audio) MUS.audio.volume=MUS.vol; };
 $('#mShuf').onclick=()=>{ MUS.shuffle=!MUS.shuffle; $('#mShuf').classList.toggle('on',MUS.shuffle); };
 $('#mAuto').onclick=()=>{ MUS.auto=!MUS.auto; $('#mAuto').classList.toggle('on',MUS.auto); };
 
