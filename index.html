@@ -863,7 +863,7 @@ function buildTree(st){
   s.innerHTML = `
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa9e2"/><stop offset=".75" stop-color="#cfe6fa"/><stop offset="1" stop-color="#f4e9d8"/></linearGradient>
-    <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02051a"/><stop offset="1" stop-color="#0e1640"/></linearGradient>
+    <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#01031a"/><stop offset=".4" stop-color="#121f5e"/><stop offset=".75" stop-color="#2f4596"/><stop offset="1" stop-color="#4560b8"/></linearGradient>
     <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#55c68b"/><stop class="tg2" offset="1" stop-color="#34a266"/></linearGradient>
     <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop class="mt1" offset="0" stop-color="#93abcd"/><stop class="mt2" offset="1" stop-color="#bccde4"/></linearGradient>
     <filter id="halo" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
@@ -971,7 +971,7 @@ function paintBulbs(){
 }
 function nightify(st){
   const on=lightsOn, s=st.svg, q=c=>s.querySelector(c), op=(c,v)=>q(c).setAttribute('opacity',v);
-  op('.nightRect', on?1:0); op('.starsG', on?1:0); op('.moon', on?1:0); op('.dimRect', on?.6:0);
+  op('.nightRect', on?1:0); op('.starsG', on?1:0); op('.moon', on?1:0); op('.dimRect', on?.48:0);
   op('.halosG', on?1:0); op('.starHalo', on?1:0); op('.smEyes', on?0:1); op('.smHappy', on?1:0);
   q('.tg1').setAttribute('stop-color', on?'#3f9f6c':'#55c68b'); q('.tg2').setAttribute('stop-color', on?'#1d5f3f':'#34a266');
   const sp=q('.starP'); sp.setAttribute('fill', on?'url(#starFill)':'url(#starSilver)'); sp.setAttribute('stroke', on?'#f2ae00':'#aeb9c6');
