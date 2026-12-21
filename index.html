@@ -838,7 +838,7 @@ function tierPath(top,bot,hw,n){
   return d+` Q${640-hw*0.34} ${top+(bot-top)*0.62} 640 ${top} Z`;
 }
 function buildTree(st){
-  const s=st.svg, rnd=Math.random;
+  const s=st.svg, rnd=Math.random, uid=(buildTree.n=(buildTree.n||0)+1);
   const tiers=[[70,186,138,4],[134,306,212,5],[232,434,286,6],[346,572,356,7],[476,712,424,8]];
   // 층 옆선(곡선)에서 y 높이의 가로 반폭
   const edgeAt=(top,bot,hw,y)=>{ let lo=0,hi=1; const cy=top+(bot-top)*0.62; for(let k=0;k<30;k++){ const t=(lo+hi)/2, yy=(1-t)*(1-t)*top+2*(1-t)*t*cy+t*t*bot; if(yy<y) lo=t; else hi=t; } const t=(lo+hi)/2; return 2*(1-t)*t*hw*0.34+t*t*hw; };
@@ -866,6 +866,7 @@ function buildTree(st){
     <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#01031a"/><stop offset=".4" stop-color="#121f5e"/><stop offset=".75" stop-color="#2f4596"/><stop offset="1" stop-color="#4560b8"/></linearGradient>
     <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#55c68b"/><stop class="tg2" offset="1" stop-color="#34a266"/></linearGradient>
     <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop class="mt1" offset="0" stop-color="#93abcd"/><stop class="mt2" offset="1" stop-color="#bccde4"/></linearGradient>
+    <filter id="tsBlur" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
     <filter id="halo" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
     <radialGradient id="starGlow"><stop offset="0" stop-color="#fff7d6" stop-opacity=".6"/><stop offset=".3" stop-color="#ffefb8" stop-opacity=".28"/><stop offset=".65" stop-color="#ffe8a0" stop-opacity=".08"/><stop offset="1" stop-color="#ffe8a0" stop-opacity="0"/></radialGradient>
     <radialGradient id="moonGlow"><stop offset=".45" stop-color="#fff4c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff4c2" stop-opacity="0"/></radialGradient>
@@ -897,7 +898,11 @@ function buildTree(st){
   <rect class="dimRect" width="${W}" height="${H}" fill="#070c2c" opacity="0"/>
   <g class="moon" opacity="0"><circle cx="1150" cy="135" r="46" fill="#fff1bd" mask="url(#moonCut)"/></g>
   <path d="M606 650 H674 L684 752 Q640 760 596 752 Z" fill="#8a5632" stroke="#5e3a20" stroke-width="3"/>
-  ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const p=tierPath(top,bot,hw,n); return `<path class="tshadow" d="${p}" fill="#2a8155" opacity=".45" transform="translate(0 4)"/><path d="${p}" fill="url(#tg)"/><path d="${p}" fill="url(#tShade)"/>${tex[tiers.length-1-i]}`; }).join('')}
+  <defs>${tiers.map(([top,bot,hw,n],k)=>`<clipPath id="tc${uid}_${k}"><path d="${tierPath(top,bot,hw,n)}"/></clipPath>`).join('')}</defs>
+  ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const k=tiers.length-1-i, p=tierPath(top,bot,hw,n);
+    // 위층이 아래층 위에 드리우는 부드러운 그림자 (아래층 안쪽에만)
+    const sh = k>0 ? `<g clip-path="url(#tc${uid}_${k})"><path class="tshadow" d="${tierPath(...tiers[k-1])}" fill="#1f6b45" opacity=".75" filter="url(#tsBlur)" transform="translate(0 12)"/></g>` : '';
+    return `<path d="${p}" fill="url(#tg)"/><path d="${p}" fill="url(#tShade)"/>${tex[k]}${sh}`; }).join('')}
   ${tiers.map(([top,bot,hw])=>{ const y=bot-46, w=edgeAt(top,bot,hw,y)*1.1; return `<path class="gar" d="M${(640-w).toFixed(1)} ${y} Q640 ${y+46} ${(640+w).toFixed(1)} ${y}" fill="none" stroke="#1f3a2c" stroke-width="2.2" opacity=".9"/>`; }).join('')}
   <g class="halosG" filter="url(#halo)" opacity="0"></g>
   <g class="bulbsG"></g>
@@ -978,7 +983,7 @@ function nightify(st){
   q('.tg1').setAttribute('stop-color', on?'#3f9f6c':'#55c68b'); q('.tg2').setAttribute('stop-color', on?'#1d5f3f':'#34a266');
   const sp=q('.starP'); sp.setAttribute('fill', on?'url(#starFill)':'url(#starSilver)'); sp.setAttribute('stroke', on?'#f2ae00':'#aeb9c6');
   q('.mt1').setAttribute('stop-color', on?'#222b50':'#93abcd'); q('.mt2').setAttribute('stop-color', on?'#36406a':'#bccde4');
-  s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#1d5f3f':'#2a8155'));
+  s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#0f3a26':'#1f6b45'));
   
   s.classList.toggle('lit', on);
   st.title.setAttribute('fill', on?'#c9d6ff':'#6b8a9e');
