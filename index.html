@@ -859,14 +859,14 @@ function buildTree(st){
   ${tiers.map(([top,bot,hw])=>{ const y=bot-46, w=edgeAt(top,bot,hw,y)*1.1; return `<path class="gar" d="M${(640-w).toFixed(1)} ${y} Q640 ${y+46} ${(640+w).toFixed(1)} ${y}" fill="none" stroke="#1f3a2c" stroke-width="2.2" opacity=".9"/>`; }).join('')}
   <g class="halosG" filter="url(#halo)" opacity="0"></g>
   <g class="bulbsG"></g>
-  <g class="snowman" transform="translate(1135 12) scale(.95)">
-    <ellipse cx="0" cy="748" rx="98" ry="12" fill="#cfdeee"/>
+  <g class="snowman" transform="translate(1135 87) scale(.85)">
+    <ellipse cx="0" cy="748" rx="112" ry="13" fill="#cfdeee"/>
     <g class="smBody">
-    <ellipse cx="-84" cy="696" rx="13" ry="22" fill="url(#snowBall)" stroke="#cfdff0" stroke-width="3" transform="rotate(30 -84 696)"/>
-    <circle cx="-94" cy="714" r="15" fill="#2aa198" stroke="#1d7c75" stroke-width="3"/>
-    <g class="smWave"><ellipse cx="84" cy="652" rx="13" ry="22" fill="url(#snowBall)" stroke="#cfdff0" stroke-width="3" transform="rotate(48 84 652)"/><circle cx="100" cy="636" r="15" fill="#2aa198" stroke="#1d7c75" stroke-width="3"/></g>
-    <ellipse cx="0" cy="690" rx="84" ry="60" fill="#cfdff0"/><ellipse cx="0" cy="596" rx="80" ry="68" fill="#cfdff0"/>
-    <ellipse cx="0" cy="690" rx="81" ry="57" fill="url(#snowBall)"/><ellipse cx="0" cy="596" rx="77" ry="65" fill="url(#snowBall)"/>
+    <ellipse cx="-98" cy="700" rx="14" ry="24" fill="url(#snowBall)" stroke="#cfdff0" stroke-width="3" transform="rotate(30 -98 700)"/>
+    <circle cx="-109" cy="719" r="16" fill="#2aa198" stroke="#1d7c75" stroke-width="3"/>
+    <g class="smWave"><ellipse cx="96" cy="650" rx="14" ry="24" fill="url(#snowBall)" stroke="#cfdff0" stroke-width="3" transform="rotate(48 96 650)"/><circle cx="113" cy="633" r="16" fill="#2aa198" stroke="#1d7c75" stroke-width="3"/></g>
+    <ellipse cx="0" cy="680" rx="98" ry="70" fill="#cfdff0"/><ellipse cx="0" cy="596" rx="80" ry="68" fill="#cfdff0"/>
+    <ellipse cx="0" cy="680" rx="95" ry="67" fill="url(#snowBall)"/><ellipse cx="0" cy="596" rx="77" ry="65" fill="url(#snowBall)"/>
     <ellipse cx="0" cy="640" rx="54" ry="12" fill="#fbfdff"/>
     <g transform="translate(0 -6)">
     <path d="M-74 570 C-78 520 -42 488 0 488 C42 488 78 520 74 570 Z" fill="#ffa53b" stroke="#e5801c" stroke-width="3" stroke-linejoin="round"/>
