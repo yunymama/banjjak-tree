@@ -812,7 +812,7 @@ function buildTree(st){
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa9e2"/><stop offset=".75" stop-color="#cfe6fa"/><stop offset="1" stop-color="#f4e9d8"/></linearGradient>
     <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1440"/><stop offset="1" stop-color="#2b3f82"/></linearGradient>
     <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#5fcf8a"/><stop class="tg2" offset="1" stop-color="#34a465"/></linearGradient>
-    <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa9cc"/><stop offset="1" stop-color="#bfd1e8"/></linearGradient>
+    <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop class="mt1" offset="0" stop-color="#6e86ac"/><stop class="mt2" offset="1" stop-color="#9fb4d2"/></linearGradient>
     <filter id="halo" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
     <radialGradient id="starGlow"><stop offset="0" stop-color="#fff7c8" stop-opacity=".9"/><stop offset=".45" stop-color="#ffe8a0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe8a0" stop-opacity="0"/></radialGradient>
     <radialGradient id="moonGlow"><stop offset=".45" stop-color="#fff4c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff4c2" stop-opacity="0"/></radialGradient>
@@ -828,6 +828,12 @@ function buildTree(st){
 
   <!-- 한라산: 넓게 퍼진 완만한 산, 평평한 꼭대기(백록담) -->
   <path d="M-120 640 C120 560 330 430 500 362 Q545 344 585 340 L600 336 Q640 346 680 336 L695 340 Q735 344 780 362 C950 430 1160 560 1400 640 Z" fill="url(#mt)"/>
+  <path d="M640 342 L680 336 L695 340 Q735 344 780 362 C950 430 1160 560 1400 640 L780 640 C760 560 700 450 640 342 Z" fill="#4c628a" opacity=".42"/>
+  <path d="M-120 640 C120 560 330 430 500 362 Q545 344 585 340 L600 336 L640 342 C560 420 380 520 200 640 Z" fill="#c9d8ee" opacity=".35"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M560 370 Q470 470 360 560 M600 372 Q560 470 500 600 M700 372 Q760 470 840 590 M740 368 Q850 460 980 560 M660 374 Q680 470 700 620" stroke="#5a7099" stroke-width="5" opacity=".35"/>
+    <path d="M530 372 Q430 470 300 560 M620 376 Q600 470 590 600" stroke="#dbe6f5" stroke-width="3" opacity=".35"/>
+  </g>
   <path d="M500 362 Q545 344 585 340 L600 336 Q640 346 680 336 L695 340 Q735 344 780 362 Q752 376 736 368 Q716 384 694 370 Q672 388 652 372 Q630 390 610 372 Q588 388 568 370 Q546 384 528 370 Q512 376 500 362 Z" fill="#fff"/>
   <path d="M-40 650 Q120 548 330 572 Q420 584 470 640 V800 H-40Z" fill="#e4edf7"/>
   <path d="M1320 650 Q1160 552 960 574 Q870 586 820 640 V800 H1320Z" fill="#e4edf7"/>
@@ -903,6 +909,7 @@ function nightify(st){
   op('.nightRect', on?.95:0); op('.starsG', on?1:0); op('.moon', on?1:0); op('.dimRect', on?.42:0);
   op('.halosG', on?1:0); op('.starHalo', on?1:0); op('.smEyes', on?0:1); op('.smHappy', on?1:0);
   q('.tg1').setAttribute('stop-color', on?'#4cb27b':'#5fcf8a'); q('.tg2').setAttribute('stop-color', on?'#226f4a':'#34a465');
+  q('.mt1').setAttribute('stop-color', on?'#4a5a8e':'#6e86ac'); q('.mt2').setAttribute('stop-color', on?'#7383b4':'#9fb4d2');
   s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#17513a':'#247a4a'));
   const sr=q('.star'); on?sr.setAttribute('filter','url(#glow)'):sr.removeAttribute('filter');
   s.classList.toggle('lit', on);
