@@ -109,7 +109,7 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .cell{position:absolute}
 .cell .stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px #0006}
 .cell .tsvg,.cell .orns,.cell .curs{position:absolute;inset:0}
-.tsvg .bulbsG circle,.tsvg .halosG circle{transition:opacity .5s}
+.tsvg .bulbsG circle,.tsvg .halosG circle{transition:opacity .18s}
 .tsvg .star{transform-box:fill-box;transform-origin:50% 55%;animation:starBob 2.6s ease-in-out infinite}
 @keyframes starBob{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.09)}}
 .tsvg.lit .star{animation-duration:1.6s}
@@ -811,7 +811,7 @@ function buildTree(st){
     <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1440"/><stop offset="1" stop-color="#2b3f82"/></linearGradient>
     <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#5fcf8a"/><stop class="tg2" offset="1" stop-color="#34a465"/></linearGradient>
     <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ab6d3"/><stop offset="1" stop-color="#c3d6ea"/></linearGradient>
-    <filter id="halo" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5.5"/></filter>
+    <filter id="halo" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
     <radialGradient id="starGlow"><stop offset="0" stop-color="#fff7c8" stop-opacity=".9"/><stop offset=".45" stop-color="#ffe8a0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe8a0" stop-opacity="0"/></radialGradient>
     <radialGradient id="moonGlow"><stop offset=".45" stop-color="#fff4c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff4c2" stop-opacity="0"/></radialGradient>
     <radialGradient id="treeGlowG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#b8ffc9" stop-opacity=".5"/><stop offset=".5" stop-color="#7ee0a0" stop-opacity=".16"/><stop offset="1" stop-color="#7ee0a0" stop-opacity="0"/></radialGradient>
@@ -877,7 +877,7 @@ function buildTree(st){
       const mk=(r,fill)=>{ const e=document.createElementNS('http://www.w3.org/2000/svg','circle'); e.setAttribute('cx',x); e.setAttribute('cy',y); e.setAttribute('r',r); if(fill) e.setAttribute('fill',fill); return e; };
       const c=mk('6.5'); c.setAttribute('stroke-width','1.2');
       c.dataset.c=BULB_COLORS[(i*3+gi*2)%BULB_COLORS.length];
-      const h=mk('19',c.dataset.c), core=mk('3.2','#ffffff');
+      const h=mk('12',c.dataset.c), core=mk('3','#ffffff');
       hg.appendChild(h); c._halo=h; c._core=core;
       bg.appendChild(c); bg.appendChild(core); st.bulbs.push(c);
     }
@@ -887,7 +887,7 @@ function starPts(cx,cy,R,r){ let p=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2
 function paintBulbs(){
   Object.values(stages).forEach(st=>st.bulbs.forEach(b=>{
     if(lightsOn){
-      const v=(.55+Math.random()*.45).toFixed(2);
+      const on=Math.random()>.32, v=(on ? .85+Math.random()*.15 : .1).toFixed(2);   // 깜빡깜빡
       b.setAttribute('fill', b.dataset.c); b.style.opacity=v; b.removeAttribute('stroke');
       b._halo.style.opacity=v; b._core.style.opacity=(v*.9).toFixed(2);
     } else { b.setAttribute('fill','#fffbe6'); b.style.opacity=.95; b.setAttribute('stroke','#c9d6cf'); b._core.style.opacity=0; }
@@ -910,7 +910,7 @@ function setLights(on, instant){
 function applyNight(on){
   lightsOn=on; Object.values(stages).forEach(nightify);
   clearInterval(bulbTimer); paintBulbs();
-  if(on) bulbTimer=setInterval(paintBulbs, 550);
+  if(on) bulbTimer=setInterval(paintBulbs, 420);
   renderOrns();
   if(on && isT && MUS.auto && !MUS.playing) playSong(MUS.idx);
 }
