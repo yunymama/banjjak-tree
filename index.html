@@ -943,7 +943,7 @@ function buildTree(st){
   </g>
   <circle class="starHalo" cx="640" cy="52" r="180" fill="url(#starGlow)" opacity="0"/>
   <g class="star"><polygon class="starP" points="${starPts(640,52,44,22)}" fill="url(#starSilver)" stroke="#aeb9c6" stroke-width="4" stroke-linejoin="round"/></g>
-  <text class="svgTitle" x="24" y="${H-22}" font-family="Jua, sans-serif" font-size="26" fill="#6b8a9e"></text>`;
+  <text class="svgTitle" display="none" x="24" y="${H-22}" font-family="Jua, sans-serif" font-size="26" fill="#6b8a9e"></text>`;
   st.title=s.querySelector('.svgTitle');
   const bg=s.querySelector('.bulbsG'), hg=s.querySelector('.halosG');
   s.querySelectorAll('.gar').forEach((path,gi)=>{
