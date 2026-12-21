@@ -110,8 +110,17 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .cell .stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px #0006}
 .cell .tsvg,.cell .orns,.cell .curs{position:absolute;inset:0}
 .tsvg .bulbsG circle,.tsvg .halosG circle{transition:opacity .5s}
-.tsvg.lit .smWave{transform-box:fill-box;transform-origin:0% 100%;animation:wave 1s ease-in-out infinite}
-@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg) translate(4px,-6px)}}
+.tsvg .star{transform-box:fill-box;transform-origin:50% 55%;animation:starBob 2.6s ease-in-out infinite}
+@keyframes starBob{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.09)}}
+.tsvg.lit .star{animation-duration:1.6s}
+.tsvg.lit .starHalo{animation:haloPulse 1.6s ease-in-out infinite}
+@keyframes haloPulse{0%,100%{opacity:.6}50%{opacity:1}}
+.tsvg .smBody{transform-box:fill-box;transform-origin:50% 100%;animation:smBob 2.4s ease-in-out infinite}
+@keyframes smBob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5px) rotate(-2deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-5px) rotate(2deg)}}
+.tsvg .smWave{transform-box:fill-box;transform-origin:0% 100%;animation:wave 2.4s ease-in-out infinite}
+.tsvg.lit .smWave{animation-duration:.9s}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-24deg)}}
+@media (prefers-reduced-motion:reduce){.tsvg .star,.tsvg .smBody,.tsvg .smWave,.tsvg.lit .starHalo{animation:none}}
 .cell .curs{pointer-events:none;z-index:9000000}
 .cell .lab{position:absolute;left:4px;right:4px;top:0;height:34px;display:flex;align-items:center;gap:6px;color:#fff;font-family:'Jua';font-size:19px;white-space:nowrap;overflow:hidden}
 .cell .lab .nm{overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px;min-width:0}
@@ -820,7 +829,9 @@ function buildTree(st){
   <g class="bulbsG"></g>
   <g class="snowman" transform="translate(1090 0)">
     <ellipse cx="0" cy="744" rx="82" ry="12" fill="#cfdeee"/>
+    <g class="smBody">
     <circle cx="0" cy="672" r="66" fill="#fff" stroke="#d6e4f0" stroke-width="4"/>
+    <path d="M-54 648 Q-70 664 -72 692 M-66 666 l-12 -5" stroke="#8a5632" stroke-width="6" stroke-linecap="round" fill="none"/>
     <circle cx="-72" cy="704" r="15" fill="#2aa198" stroke="#1d7c75" stroke-width="3"/>
     <circle cx="0" cy="582" r="62" fill="#fff" stroke="#d6e4f0" stroke-width="4"/>
     <path d="M-60 566 Q-62 494 0 490 Q62 494 60 566 Z" fill="#ffa53b" stroke="#e5801c" stroke-width="3"/>
@@ -835,11 +846,12 @@ function buildTree(st){
     <path d="M-11 615 q11 10 22 0" stroke="#2b2b2b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
     <path d="M-54 634 Q0 660 54 634 L56 648 Q0 676 -56 648 Z" fill="#2aa198" stroke="#1d7c75" stroke-width="3"/>
     <path d="M-38 642 l2 9 M-22 648 l1 9 M-6 651 l0 9 M10 650 l-1 9 M26 646 l-2 9 M40 640 l-2 9" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
-    <g class="smWave"><circle cx="76" cy="590" r="15" fill="#2aa198" stroke="#1d7c75" stroke-width="3"/><path d="M67 580 q-3 -10 4 -12" stroke="#1d7c75" stroke-width="3" fill="#2aa198" stroke-linecap="round"/></g>
+    <g class="smWave"><path d="M52 640 Q70 622 74 604 M65 624 l12 3" stroke="#8a5632" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="76" cy="590" r="15" fill="#2aa198" stroke="#1d7c75" stroke-width="3"/><path d="M67 580 q-3 -10 4 -12" stroke="#1d7c75" stroke-width="3" fill="#2aa198" stroke-linecap="round"/></g>
     <circle cx="-20" cy="682" r="14" fill="#ffa53b" stroke="#e5801c" stroke-width="2.5"/><circle cx="0" cy="674" r="15" fill="#ffb24f" stroke="#e5801c" stroke-width="2.5"/><circle cx="20" cy="682" r="14" fill="#ffa53b" stroke="#e5801c" stroke-width="2.5"/>
     <path d="M-2 660 q6 -8 13 -6" stroke="#43a047" stroke-width="3" fill="none" stroke-linecap="round"/>
     <path d="M-42 686 H42 L36 728 Q0 736 -36 728 Z" fill="#ffd98a" stroke="#d9a44a" stroke-width="3" stroke-linejoin="round"/>
     <path d="M-38 700 H38 M-36 714 H36" stroke="#d9a44a" stroke-width="2" stroke-dasharray="5 4"/>
+    </g>
   </g>
   <circle class="starHalo" cx="640" cy="90" r="150" fill="url(#starGlow)" opacity="0"/>
   <g class="star"><polygon points="${starPts(640,86,50,23)}" fill="#ffd84a" stroke="#e6a700" stroke-width="6" stroke-linejoin="round"/>${fc(640,92,1.25)}</g>
