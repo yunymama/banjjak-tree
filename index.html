@@ -405,7 +405,7 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
   <div class="mrow">소리 <input type="range" id="mVol" min="0" max="1" step="0.05" value="0.6" style="flex:1"></div>
   <div class="mrow"><button class="pb" id="mStop" style="flex:1">⏹ 멈추기</button><button class="pb on" id="mAuto" style="flex:1">💡 불 켤 때 자동</button></div>
   <div class="mrow"><button class="pb" id="mShuf" style="flex:1">🔀 섞어서 듣기</button></div>
-  <p class="small">오르골 멜로디에 반주(베이스·화음)가 함께 나와요. 한 곡에 30초쯤 흘러요. 한 곡이 끝나면 다음 곡으로 넘어가요. 노래는 이 컴퓨터에서만 나와요.</p>
+  <p class="small">오르골 멜로디에 반주(베이스·화음)가 함께 나와요. 한 곡이 끝나면 다음 곡으로 넘어가요. 노래는 이 컴퓨터에서만 나와요.</p>
 </aside>
 
 <!-- 팀 고르기 -->
@@ -1402,21 +1402,12 @@ function softNote(c,out,f,t,d,amp=1){
 }
 const SONG_SEC=30;
 function arrange(s){
-  // 노래를 약 30초 길이로: 느린 템포로 맞추고, 짧으면 반복, 길면 프레이즈 끝에서 마무리
+  // 템포만 맞추고, 곡은 한 번씩 끝까지 연주
   const toks=s.notes.trim().split(/\s+/).map(x=>{ const [n,b]=x.split('/'); return {n, b:parseFloat(b)}; });
   while(toks.length && toks[toks.length-1].n==='R') toks.pop();
   const B=toks.reduce((a,x)=>a+x.b,0);
   const calm=clamp(Math.round(s.bpm*1.06),94,200);
-  const full=B*60/calm, reps=full>=SONG_SEC-4 ? 1 : Math.ceil((SONG_SEC-4)/full), bpm=calm;
-  const bar0=s.bar||4; let gap=(bar0-(B%bar0))%bar0; if(gap<1) gap+=bar0;
-  let seq=[]; for(let r=0;r<reps;r++){ seq=seq.concat(toks); if(r<reps-1) seq.push({n:'R',b:gap}); }
-  const spb=60/bpm; let t=0, cut=null;
-  for(let k=0;k<seq.length;k++){
-    t+=seq[k].b*spb;
-    if(t>=SONG_SEC-4 && (seq[k].b>=2 || (seq[k+1]&&seq[k+1].n==='R'))){ cut=k+1; break; }
-    if(t>=SONG_SEC+2){ cut=k+1; break; }
-  }
-  if(cut) seq=seq.slice(0,cut);
+  const seq=toks, spb=60/calm;   // 한 곡을 처음부터 끝까지 한 번만 연주
   return {seq, spb, bar:s.bar||4};
 }
 // ── 자동 반주: 마디마다 어울리는 화음(I·IV·V·vi·ii)을 골라 베이스+화음+잔잔한 패드로 받쳐 줘요
