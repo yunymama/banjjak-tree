@@ -795,12 +795,14 @@ function buildTree(st){
   const edgeAt=(top,bot,hw,y)=>{ let lo=0,hi=1; const cy=top+(bot-top)*0.55; for(let k=0;k<30;k++){ const t=(lo+hi)/2, yy=(1-t)*(1-t)*top+2*(1-t)*t*cy+t*t*bot; if(yy<y) lo=t; else hi=t; } const t=(lo+hi)/2; return 2*(1-t)*t*hw*0.32+t*t*hw; };
   let stars=''; for(let i=0;i<80;i++) stars+=`<circle cx="${rnd()*W|0}" cy="${rnd()*480|0}" r="${(rnd()*2+.8).toFixed(1)}" fill="#fff" opacity="${(rnd()*.5+.5).toFixed(2)}"/>`;
   // 돌담
-  let wall=''; const stoneC=['#6f7682','#868c97','#5f6571','#7a808b'];
-  [[0,430],[860,1280]].forEach(([a,b])=>{
-    for(let row=0;row<2;row++) for(let x=a+(row?22:0); x<b; x+=46){
-      const y=626-row*30, rx=24+rnd()*6, ry=17+rnd()*4;
-      wall+=`<ellipse cx="${x.toFixed(0)}" cy="${y}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${stoneC[(rnd()*4)|0]}" stroke="#4b505a" stroke-width="2.5"/>`;
-      if(row===1) wall+=`<ellipse cx="${x.toFixed(0)}" cy="${y-ry+3}" rx="${(rx*0.85).toFixed(1)}" ry="7" fill="#fff"/>`;
+  // 제주 돌담 (검은 현무암 + 위에 쌓인 눈)
+  let wall=''; const stoneC=['#4a4f5c','#3f4451','#565c69','#474c58','#5b6170'];
+  [[-10,400],[880,1290]].forEach(([a,b])=>{
+    for(let row=0;row<2;row++) for(let x=a+(row?24:0); x<b; x+=48){
+      const y=632-row*32, rx=25+rnd()*6, ry=18+rnd()*4, c=stoneC[(rnd()*5)|0];
+      wall+=`<ellipse cx="${x.toFixed(0)}" cy="${y}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${c}" stroke="#2f333d" stroke-width="2.5"/>`;
+      for(let k=0;k<3;k++) wall+=`<circle cx="${(x+(rnd()-.5)*rx).toFixed(0)}" cy="${(y+(rnd()-.3)*ry*.8).toFixed(0)}" r="${(1.2+rnd()*1.6).toFixed(1)}" fill="#2b2f38" opacity=".7"/>`;
+      if(row===1) wall+=`<path d="M${(x-rx*0.95).toFixed(0)} ${(y-ry+8).toFixed(0)} Q${x} ${(y-ry-12).toFixed(0)} ${(x+rx*0.95).toFixed(0)} ${(y-ry+8).toFixed(0)} Q${x} ${(y-ry+2).toFixed(0)} ${(x-rx*0.95).toFixed(0)} ${(y-ry+8).toFixed(0)}Z" fill="#fff" stroke="#e3ecf6" stroke-width="1.5"/>`;
     }
   });
   // 나뭇잎 결
@@ -810,7 +812,7 @@ function buildTree(st){
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fa9e2"/><stop offset=".75" stop-color="#cfe6fa"/><stop offset="1" stop-color="#f4e9d8"/></linearGradient>
     <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1440"/><stop offset="1" stop-color="#2b3f82"/></linearGradient>
     <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#5fcf8a"/><stop class="tg2" offset="1" stop-color="#34a465"/></linearGradient>
-    <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ab6d3"/><stop offset="1" stop-color="#c3d6ea"/></linearGradient>
+    <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa9cc"/><stop offset="1" stop-color="#bfd1e8"/></linearGradient>
     <filter id="halo" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
     <radialGradient id="starGlow"><stop offset="0" stop-color="#fff7c8" stop-opacity=".9"/><stop offset=".45" stop-color="#ffe8a0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe8a0" stop-opacity="0"/></radialGradient>
     <radialGradient id="moonGlow"><stop offset=".45" stop-color="#fff4c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff4c2" stop-opacity="0"/></radialGradient>
@@ -824,9 +826,12 @@ function buildTree(st){
   <rect class="nightRect" width="${W}" height="${H}" fill="url(#nsky)" opacity="0"/>
   <g class="starsG" opacity="0">${stars}</g>
 
-  <path d="M-60 600 Q200 470 470 330 Q640 250 810 330 Q1080 470 1340 600 Z" fill="url(#mt)"/>
-  <path d="M470 330 Q640 250 810 330 L770 352 Q735 336 712 358 Q684 338 652 360 Q620 338 594 358 Q566 336 534 354 Z" fill="#fff"/>
-  <path d="M-20 640 Q300 560 640 600 Q980 560 1300 640 V800 H-20Z" fill="#eaf3fb"/>
+  <!-- 한라산: 넓게 퍼진 완만한 산, 평평한 꼭대기(백록담) -->
+  <path d="M-120 640 C120 560 330 430 500 362 Q545 344 585 340 L600 336 Q640 346 680 336 L695 340 Q735 344 780 362 C950 430 1160 560 1400 640 Z" fill="url(#mt)"/>
+  <path d="M500 362 Q545 344 585 340 L600 336 Q640 346 680 336 L695 340 Q735 344 780 362 Q752 376 736 368 Q716 384 694 370 Q672 388 652 372 Q630 390 610 372 Q588 388 568 370 Q546 384 528 370 Q512 376 500 362 Z" fill="#fff"/>
+  <path d="M-40 650 Q120 548 330 572 Q420 584 470 640 V800 H-40Z" fill="#e4edf7"/>
+  <path d="M1320 650 Q1160 552 960 574 Q870 586 820 640 V800 H1320Z" fill="#e4edf7"/>
+  <path d="M-20 650 Q300 580 640 612 Q980 580 1300 650 V800 H-20Z" fill="#eef4fb"/>
   ${wall}
   <path d="M-20 660 Q320 620 640 650 Q960 620 1300 660 V800 H-20Z" fill="#fff"/>
   <ellipse cx="640" cy="705" rx="330" ry="28" fill="#dbe8f4"/>
