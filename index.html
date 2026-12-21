@@ -100,6 +100,8 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .pill.left b{color:var(--r);font-size:20px;font-weight:400;margin-left:2px}
 .pill.left.zero b{color:#888}
 .snowfx,.snowfx::before,.snowfx::after{position:absolute;inset:0;pointer-events:none}
+.snowfx{display:none}
+.tsvg.lit + .snowfx{display:block;animation-play-state:running}
 .snowfx{opacity:.85;background-image:radial-gradient(2.5px 2.5px at 143px 119px,#ffffffe6 60%,transparent 72%),radial-gradient(2.6px 2.6px at 150px 48px,#fff 60%,transparent 72%),radial-gradient(3.0px 3.0px at 121px 161px,#ffffffcc 60%,transparent 72%),radial-gradient(3.0px 3.0px at 24px 114px,#ffffffe6 60%,transparent 72%),radial-gradient(2.2px 2.2px at 137px 177px,#ffffffcc 60%,transparent 72%);background-size:200px 180px;animation:snow1 36s linear infinite}
 .snowfx::before{content:'';opacity:.9;background-image:radial-gradient(3.6px 3.6px at 202px 231px,#ffffffcc 60%,transparent 72%),radial-gradient(4.6px 4.6px at 80px 7px,#ffffffcc 60%,transparent 72%),radial-gradient(3.6px 3.6px at 18px 97px,#fff 60%,transparent 72%),radial-gradient(4.4px 4.4px at 237px 167px,#ffffffe6 60%,transparent 72%);background-size:320px 280px;animation:snow2 46s linear infinite}
 .snowfx::after{content:'';opacity:.65;filter:blur(1px);background-image:radial-gradient(7.5px 7.5px at 100px 265px,#fff 40%,transparent 72%),radial-gradient(7.6px 7.6px at 255px 2px,#ffffffcc 40%,transparent 72%),radial-gradient(6.2px 6.2px at 335px 142px,#ffffffe6 40%,transparent 72%);background-size:460px 400px;animation:snow3 60s linear infinite}
