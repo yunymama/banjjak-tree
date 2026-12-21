@@ -1406,7 +1406,7 @@ function arrange(s){
   const toks=s.notes.trim().split(/\s+/).map(x=>{ const [n,b]=x.split('/'); return {n, b:parseFloat(b)}; });
   while(toks.length && toks[toks.length-1].n==='R') toks.pop();
   const B=toks.reduce((a,x)=>a+x.b,0);
-  const calm=clamp(Math.round(s.bpm*0.97),88,180);
+  const calm=clamp(Math.round(s.bpm*1.15),100,215);
   const full=B*60/calm, reps=full>=SONG_SEC-4 ? 1 : Math.ceil((SONG_SEC-4)/full), bpm=calm;
   const bar0=s.bar||4; let gap=(bar0-(B%bar0))%bar0; if(gap<1) gap+=bar0;
   let seq=[]; for(let r=0;r<reps;r++){ seq=seq.concat(toks); if(r<reps-1) seq.push({n:'R',b:gap}); }
