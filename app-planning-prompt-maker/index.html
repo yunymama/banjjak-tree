@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>앱 기획 프롬프트 메이커</title>
+<meta name="claude:search" content="A step-by-step planning worksheet for students who want to build a problem-solving app with vibe coding. Students answer questions about a problem around them, the users, core features, screens and design, and the page assembles a ready-to-paste prompt for an AI app builder such as Google AI Studio. Blue and yellow notebook look with a live prompt preview and a copy button. Also known as a prompt generator, app planning template or design-thinking worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1630);--ink:light-dark(#141a33,#eef1fb);--soft:light-dark(#5a6283,#a9b1d2);--blue:light-dark(#2347d9,#6f8cff);--band:light-dark(#2347d9,#17214a);--yel:#ffd23f;--card:light-dark(#f3f5fc,#18214a);--line:light-dark(#d9def0,#2c3767);--field:light-dark(#fff,#0f1630)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,textarea{font:inherit}
+pre{overflow-x:auto}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:28px 20px 30px}
+header .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(34px,6vw,52px)}
+header h1 b{color:var(--yel);font-weight:400}
+header p{margin:8px 0 0;max-width:60ch;color:#dfe5ff}
+.meter{min-width:220px;flex:0 1 300px}
+.meter span{display:block;font-size:14px;color:#dfe5ff;margin-bottom:6px}
+.bar{height:14px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--yel);border-radius:99px;transition:width .3s}
+.top-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.top-btns button{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+.top-btns button:hover{border-color:#fff}
+</style>
+<header>
+  <div class="in">
+    <div>
+      <h1>우리 주변 문제 해결 앱<br><b>기획 프롬프트 메이커</b></h1>
+      <p>질문에 하나씩 답하면, AI Studio에 그대로 붙여넣을 수 있는 앱 제작 프롬프트가 오른쪽에 완성돼요.</p>
+    </div>
+    <div class="meter">
+      <span id="meterTxt">기획 완성도 0%</span>
+      <div class="bar"><i id="meterBar"></i></div>
+      <div class="top-btns">
+        <button type="button" id="exBtn">예시 불러오기</button>
+        <button type="button" id="clearBtn">모두 지우기</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
+.step h2{font-size:28px;display:flex;gap:12px;align-items:center}
+.step h2 .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:22px}
+.step h2 .n.ok{background:var(--yel);color:#141a33}
+.step .why{color:var(--soft);margin:6px 0 14px;font-size:15px}
+label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+label small{font-weight:400;color:var(--soft)}
+input[type=text],textarea{width:100%;font-size:16px;padding:11px 13px;border:2px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);min-height:46px}
+textarea{resize:vertical;min-height:72px}
+input[type=text]:focus,textarea:focus{border-color:var(--blue);outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{border:1.5px solid var(--line);background:var(--field);color:var(--ink);border-radius:99px;padding:6px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.chips button:hover{border-color:var(--blue);color:var(--blue)}
+.chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tip{margin-top:10px;font-size:14px;color:var(--soft);background:var(--field);border-left:4px solid var(--yel);padding:8px 12px;border-radius:0 10px 10px 0}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:6px}
+.checks label{font-weight:500;margin:0;display:flex;gap:10px;align-items:center;background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;cursor:pointer}
+.checks input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+</style>
+<main>
+<form id="f" autocomplete="off">
+
+  <section class="step" data-s="1">
+    <h2><span class="n">1</span>어떤 문제를 발견했나요?</h2>
+    <p class="why">좋은 앱은 '진짜 불편함'에서 시작해요. 내가 직접 겪었거나 본 장면을 떠올려 보세요.</p>
+    <label for="area">문제 분야 <small>골라도 되고 직접 써도 돼요</small></label>
+    <input type="text" id="area" placeholder="예: 학교생활">
+    <div class="chips" data-for="area">
+      <button type="button">학교생활</button><button type="button">공부·숙제</button><button type="button">환경·에너지</button><button type="button">안전</button><button type="button">건강·운동</button><button type="button">가족·집안일</button><button type="button">친구 관계</button><button type="button">우리 동네·제주</button>
+    </div>
+    <label for="scene">언제, 어디서 불편한가요?</label>
+    <textarea id="scene" placeholder="예: 점심시간 급식실에서, 먹기 싫은 반찬을 많이 받아 버리게 될 때"></textarea>
+    <label for="who">누가 불편을 겪나요?</label>
+    <input type="text" id="who" placeholder="예: 우리 반 친구들, 급식실 선생님">
+    <label for="now">지금은 어떻게 하고 있고, 왜 그걸로는 부족한가요?</label>
+    <textarea id="now" placeholder="예: 그냥 버린다. 얼마나 버리는지 아무도 몰라서 줄이려는 마음이 안 생긴다"></textarea>
+  </section>
+
+  <section class="step" data-s="2">
+    <h2><span class="n">2</span>내 앱을 소개해요</h2>
+    <p class="why">앱 이름과 한 줄 소개가 분명하면 AI도 무엇을 만들지 정확히 이해해요.</p>
+    <label for="name">앱 이름</label>
+    <input type="text" id="name" placeholder="예: 잔반 제로 챌린지">
+    <label for="oneline">한 줄 소개 <small>"○○가 ○○할 수 있게 도와주는 앱"</small></label>
+    <input type="text" id="oneline" placeholder="예: 우리 반이 함께 잔반을 기록하고 줄여 나가도록 도와주는 앱">
+    <label for="user">누가 사용하나요?</label>
+    <input type="text" id="user" placeholder="예: 중학교 2학년 우리 반 학생 30명">
+  </section>
+
+  <section class="step" data-s="3">
+    <h2><span class="n">3</span>꼭 필요한 기능 3가지</h2>
+    <p class="why">처음에는 기능을 딱 3개만! 적을수록 앱이 잘 만들어져요. "무엇을 누르면 → 무엇이 된다"로 써 보세요.</p>
+    <label for="f1">기능 1 <small>가장 중요한 기능</small></label>
+    <input type="text" id="f1" placeholder="예: 오늘 남긴 양을 '조금/반/많이' 버튼으로 기록하면 날짜별로 저장된다">
+    <label for="f2">기능 2</label>
+    <input type="text" id="f2" placeholder="예: 일주일 동안의 기록을 막대그래프로 보여준다">
+    <label for="f3">기능 3</label>
+    <input type="text" id="f3" placeholder="예: 3일 연속 '조금'을 기록하면 배지와 칭찬 메시지가 나온다">
+    <div class="chips" data-add="feat">
+      <button type="button">기록하고 저장하기</button><button type="button">그래프로 보여주기</button><button type="button">체크리스트</button><button type="button">알림·타이머</button><button type="button">점수·배지</button><button type="button">퀴즈</button><button type="button">검색·필터</button><button type="button">랜덤 추천</button>
+    </div>
+    <p class="tip">칩을 누르면 비어 있는 기능 칸에 들어가요. 들어간 뒤에 내 앱에 맞게 자세히 고쳐 쓰세요.</p>
+  </section>
+
+  <section class="step" data-s="4">
+    <h2><span class="n">4</span>화면과 사용 순서</h2>
+    <p class="why">사용자가 앱을 열었을 때 무엇이 보이고, 어떤 순서로 쓰는지 상상해 보세요.</p>
+    <label for="first">첫 화면에 보이는 것</label>
+    <textarea id="first" placeholder="예: 맨 위에 오늘 날짜, 가운데 큰 버튼 3개(조금/반/많이), 아래에 이번 주 그래프"></textarea>
+    <label for="flow">사용 순서</label>
+    <textarea id="flow" placeholder="예: 앱 열기 → 버튼 하나 누르기 → '기록 완료!' 메시지 → 그래프가 바로 바뀜"></textarea>
+  </section>
+
+  <section class="step" data-s="5">
+    <h2><span class="n">5</span>디자인 느낌</h2>
+    <p class="why">분위기와 색을 정해 주면 AI가 훨씬 예쁘게 꾸며 줘요.</p>
+    <label for="mood">분위기</label>
+    <input type="text" id="mood" placeholder="예: 밝고 귀엽게">
+    <div class="chips" data-for="mood">
+      <button type="button">밝고 귀엽게</button><button type="button">깔끔하고 심플하게</button><button type="button">게임처럼 신나게</button><button type="button">차분하고 따뜻하게</button><button type="button">자연 느낌으로</button>
+    </div>
+    <label for="color">주요 색상</label>
+    <input type="text" id="color" placeholder="예: 초록색과 노란색">
+    <div class="chips" data-for="color">
+      <button type="button">초록색과 노란색</button><button type="button">파란색과 흰색</button><button type="button">분홍색과 보라색</button><button type="button">주황색과 갈색</button><button type="button">바다색(제주 느낌)</button>
+    </div>
+  </section>
+
+  <section class="step" data-s="6">
+    <h2><span class="n">6</span>지켜야 할 조건</h2>
+    <p class="why">필요한 것에 체크하세요. 추가 조건은 아래 칸에 자유롭게 써요.</p>
+    <div class="checks">
+      <label><input type="checkbox" id="cKo" checked> 모든 글자는 한국어로</label>
+      <label><input type="checkbox" id="cMobile" checked> 스마트폰에서도 보기 좋게</label>
+      <label><input type="checkbox" id="cSave" checked> 새로고침해도 기록이 남게</label>
+      <label><input type="checkbox" id="cNoLogin" checked> 로그인 없이 바로 사용</label>
+      <label><input type="checkbox" id="cBig"> 버튼과 글자를 크게</label>
+      <label><input type="checkbox" id="cEmoji"> 귀여운 그림·아이콘 사용</label>
+    </div>
+    <label for="extra">추가 조건 <small>선택</small></label>
+    <textarea id="extra" placeholder="예: 친구 이름은 저장하지 않는다(개인정보 보호)"></textarea>
+  </section>
+</form>
+
+<style>
+.out{position:sticky;top:16px}
+@media(max-width:900px){.out{position:static}}
+.paper{background:var(--band);color:#fff;border-radius:20px;padding:20px;box-shadow:0 12px 30px rgba(20,30,90,.18)}
+.paper h2{font-size:30px;margin-bottom:4px}
+.paper .sub{color:#dfe5ff;font-size:14px;margin:0 0 14px}
+#prompt{background:#fff;color:#141a33;border-radius:14px;padding:16px;margin:0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font:15px/1.7 "Noto Sans KR",sans-serif;max-height:62vh;overflow-y:auto}
+#prompt .empty{color:#9aa1bd}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts button,.acts a{flex:1 1 160px;text-align:center;border:0;border-radius:12px;padding:12px 16px;min-height:48px;font-weight:700;cursor:pointer;text-decoration:none;font-size:16px}
+#copyBtn{background:var(--yel);color:#141a33}
+.acts a{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.5)}
+#toast{min-height:22px;margin:10px 0 0;color:var(--yel);font-weight:700;font-size:15px}
+.check{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.check h3{font-size:24px;margin-bottom:8px}
+.check ul{list-style:none;margin:0;padding:0}
+.check li{padding:6px 0 6px 30px;position:relative;font-size:15px}
+.check li::before{content:"";position:absolute;left:0;top:9px;width:20px;height:20px;border-radius:6px;border:2px solid var(--line)}
+.check li.ok::before{background:var(--blue);border-color:var(--blue)}
+.check li.ok::after{content:"";position:absolute;left:7px;top:12px;width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.next{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.next h3{font-size:24px;margin-bottom:4px}
+.next p{margin:0 0 10px;color:var(--soft);font-size:14px}
+.fix{display:flex;flex-direction:column;gap:8px}
+.fix button{text-align:left;background:var(--field);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;font-size:15px}
+.fix button:hover{border-color:var(--blue)}
+</style>
+<aside class="out">
+  <div class="paper">
+    <h2>완성된 프롬프트</h2>
+    <p class="sub">입력할 때마다 바로 바뀌어요. 다 채우면 복사해서 AI Studio의 Build 창에 붙여넣으세요.</p>
+    <pre id="prompt"></pre>
+    <div class="acts">
+      <button type="button" id="copyBtn">프롬프트 복사하기</button>
+      <a href="https://aistudio.google.com/apps" target="_blank" rel="noopener">AI Studio 열기</a>
+    </div>
+    <p id="toast" role="status"></p>
+  </div>
+
+  <div class="check">
+    <h3>좋은 프롬프트 점검표</h3>
+    <ul id="checklist"></ul>
+  </div>
+
+  <div class="next">
+    <h3>만든 다음엔? 고쳐 달라고 하기</h3>
+    <p>앱이 나온 뒤 마음에 안 드는 곳이 있으면, 아래 문장을 눌러 복사하고 AI에게 한 번에 하나씩 요청해요.</p>
+    <div class="fix" id="fixList"></div>
+  </div>
+</aside>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const ids = ['area','scene','who','now','name','oneline','user','f1','f2','f3','first','flow','mood','color','extra'];
+const req = ['area','scene','who','now','name','oneline','user','f1','f2','f3','first','flow','mood','color'];
+const conds = [['cKo','화면의 모든 글자는 한국어로 써 줘.'],['cMobile','스마트폰 화면에서도 보기 좋게 반응형으로 만들어 줘.'],['cSave','새로고침해도 기록이 사라지지 않도록 브라우저(localStorage)에 저장해 줘.'],['cNoLogin','로그인이나 회원가입 없이 바로 쓸 수 있게 해 줘.'],['cBig','버튼과 글자를 크고 누르기 쉽게 해 줘.'],['cEmoji','귀여운 아이콘이나 이모지를 적당히 사용해 줘.']];
+const fixes = ['버튼을 누르면 아무 반응이 없어. 버튼이 제대로 작동하도록 고쳐 줘.','첫 화면이 너무 복잡해. 꼭 필요한 것만 남기고 더 단순하게 바꿔 줘.','색을 더 밝고 선명하게 바꾸고, 글자를 더 크게 해 줘.','스마트폰에서 보면 화면이 잘려. 휴대폰 화면에 맞게 고쳐 줘.','기록을 모두 지우는 "초기화" 버튼을 추가해 줘. 누르면 정말 지울지 한 번 더 물어봐 줘.','사용 방법을 알려주는 짧은 안내 문구를 첫 화면 위쪽에 넣어 줘.'];
+const example = {area:'학교생활·환경',scene:'점심시간 급식실에서, 먹기 싫은 반찬까지 많이 받아서 결국 버리게 될 때',who:'우리 반 친구들, 음식물 쓰레기를 처리하는 급식실 선생님',now:'그냥 버린다. 얼마나 버리는지 아무도 몰라서 줄이려는 마음이 잘 생기지 않는다',name:'잔반 제로 챌린지',oneline:'우리 반이 함께 잔반을 기록하고 줄여 나가도록 도와주는 앱',user:'중학교 2학년 우리 반 학생들',f1:'오늘 남긴 양을 "조금/반/많이" 버튼 중 하나로 기록하면 날짜별로 저장된다',f2:'최근 7일 동안의 기록을 막대그래프로 보여준다',f3:'3일 연속 "조금"을 기록하면 배지와 칭찬 메시지가 나온다',first:'맨 위에 오늘 날짜와 앱 이름, 가운데 큰 버튼 3개(조금/반/많이), 아래에 이번 주 그래프',flow:'앱 열기 → 버튼 하나 누르기 → "기록 완료!" 메시지 → 그래프가 바로 바뀜',mood:'밝고 귀엽게',color:'초록색과 노란색',extra:'친구 이름 같은 개인정보는 저장하지 않는다'};
+
+const val = id => $(id).value.trim();
+const blank = '(아직 안 씀)';
+const v = id => val(id) || blank;
+
+function build(){
+  const feats = ['f1','f2','f3'].map(val).filter(Boolean);
+  const cs = conds.filter(([id])=>$(id).checked).map(([,t])=>'- '+t);
+  if(val('extra')) cs.push('- '+val('extra'));
+  return `나는 중학생이고, 우리 주변의 문제를 해결하는 웹앱을 만들고 싶어. 아래 기획서를 보고 앱을 만들어 줘.
+
+[1. 해결하고 싶은 문제]
+- 분야: ${v('area')}
+- 상황: ${v('scene')}
+- 불편을 겪는 사람: ${v('who')}
+- 지금의 방법과 아쉬운 점: ${v('now')}
+
+[2. 앱 소개]
+- 앱 이름: ${v('name')}
+- 한 줄 소개: ${v('oneline')}
+- 사용자: ${v('user')}
+
+[3. 핵심 기능]
+${feats.length ? feats.map((f,i)=>`${i+1}. ${f}`).join('\n') : '1. '+blank}
+
+[4. 화면 구성과 사용 순서]
+- 첫 화면: ${v('first')}
+- 사용 순서: ${v('flow')}
+
+[5. 디자인]
+- 분위기: ${v('mood')}
+- 주요 색상: ${v('color')}
+
+[6. 꼭 지켜야 할 조건]
+${cs.length ? cs.join('\n') : '- '+blank}
+
+처음 버전은 위의 핵심 기능만 넣어서 간단하고 확실하게 작동하게 만들어 줘. 다 만들면 앱을 어떻게 쓰는지 3줄로 설명해 줘.`;
+}
+
+function render(){
+  const txt = build();
+  const pre = $('prompt');
+  pre.innerHTML = '';
+  txt.split(blank).forEach((part,i,arr)=>{
+    pre.append(document.createTextNode(part));
+    if(i<arr.length-1){const s=document.createElement('span');s.className='empty';s.textContent=blank;pre.append(s);}
+  });
+  const done = req.filter(id=>val(id)).length;
+  const pct = Math.round(done/req.length*100);
+  $('meterBar').style.width = pct+'%';
+  $('meterTxt').textContent = `기획 완성도 ${pct}%`;
+  document.querySelectorAll('.step').forEach(sec=>{
+    const fs=[...sec.querySelectorAll('input[type=text],textarea')].filter(e=>req.includes(e.id));
+    sec.querySelector('.n').classList.toggle('ok', fs.length>0 && fs.every(e=>e.value.trim()));
+  });
+  const scene=val('scene'), feats=['f1','f2','f3'].map(val);
+  const checks = [
+    [scene.length>=15, '문제 상황을 장면이 떠오르게 구체적으로 썼다'],
+    [!!val('user'), '누가 쓰는 앱인지 정했다'],
+    [!!val('oneline'), '앱을 한 줄로 소개할 수 있다'],
+    [feats.filter(Boolean).length>=1 && feats.filter(Boolean).every(f=>f.length>=12), '기능을 "누르면 → 된다" 처럼 자세히 썼다'],
+    [!!val('first'), '첫 화면 모습을 상상해서 적었다'],
+    [!!(val('mood')&&val('color')), '분위기와 색을 정했다']
+  ];
+  $('checklist').innerHTML = checks.map(([ok,t])=>`<li class="${ok?'ok':''}">${t}</li>`).join('');
+  save();
+}
+
+function save(){try{const d={};ids.forEach(id=>d[id]=$(id).value);conds.forEach(([id])=>d[id]=$(id).checked);localStorage.setItem('vibePlan1',JSON.stringify(d));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('vibePlan1')||'null');if(!d)return;ids.forEach(id=>{if(typeof d[id]==='string')$(id).value=d[id]});conds.forEach(([id])=>{if(typeof d[id]==='boolean')$(id).checked=d[id]});}catch(e){}}
+
+function toast(t){$('toast').textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',2500);}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);return true;}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy');}catch(_){}
+    ta.remove();return ok;
+  }
+}
+
+document.querySelectorAll('.chips[data-for]').forEach(box=>{
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const inp=$(box.dataset.for);inp.value=b.textContent;
+    box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    render();
+  });
+});
+document.querySelector('.chips[data-add]').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const slot=['f1','f2','f3'].find(id=>!val(id));
+  if(!slot){toast('기능 칸 3개가 모두 찼어요. 하나를 지우고 다시 눌러 보세요.');return;}
+  $(slot).value=b.textContent+': ';$(slot).focus();render();
+});
+$('f').addEventListener('input',render);
+$('f').addEventListener('change',render);
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('exBtn').addEventListener('click',()=>{Object.entries(example).forEach(([k,x])=>$(k).value=x);render();toast('예시를 불러왔어요. 내 아이디어로 바꿔 보세요!');});
+$('clearBtn').addEventListener('click',()=>{
+  if($('clearBtn').dataset.arm!=='1'){$('clearBtn').dataset.arm='1';$('clearBtn').textContent='한 번 더 누르면 지워져요';setTimeout(()=>{$('clearBtn').dataset.arm='';$('clearBtn').textContent='모두 지우기';},3000);return;}
+  ids.forEach(id=>$(id).value='');document.querySelectorAll('.chips button.on').forEach(b=>b.classList.remove('on'));
+  $('clearBtn').dataset.arm='';$('clearBtn').textContent='모두 지우기';render();toast('모두 지웠어요.');
+});
+$('copyBtn').addEventListener('click',async()=>{
+  const left=req.filter(id=>!val(id)).length;
+  const ok=await copy(build());
+  toast(ok?(left?`복사했어요! 아직 빈 칸이 ${left}개 있어요.`:'복사 완료! AI Studio에 붙여넣으세요.'):'복사가 막혔어요. 프롬프트를 길게 눌러 직접 복사해 주세요.');
+});
+$('fixList').innerHTML=fixes.map(t=>`<button type="button">${t}</button>`).join('');
+$('fixList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const ok=await copy(b.textContent);toast(ok?'수정 요청 문장을 복사했어요.':'복사가 막혔어요. 직접 복사해 주세요.');});
+
+load();
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
