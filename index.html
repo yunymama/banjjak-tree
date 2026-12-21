@@ -99,10 +99,14 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .pill.left{background:#fff;color:var(--ink);font-family:'Jua';font-size:16px}
 .pill.left b{color:var(--r);font-size:20px;font-weight:400;margin-left:2px}
 .pill.left.zero b{color:#888}
-.snowfx{position:absolute;inset:0;pointer-events:none;opacity:.85;
-  background-image:radial-gradient(3px 3px at 30px 40px,#fff 60%,transparent 62%),radial-gradient(4px 4px at 150px 90px,#fff 60%,transparent 62%),radial-gradient(2.5px 2.5px at 90px 160px,#fff 60%,transparent 62%),radial-gradient(5px 5px at 210px 20px,#fff 60%,transparent 62%);
-  background-size:240px 200px;animation:snowfall 14s linear infinite}
-@keyframes snowfall{from{background-position:0 0}to{background-position:60px 800px}}
+.snowfx,.snowfx::before,.snowfx::after{position:absolute;inset:0;pointer-events:none}
+.snowfx{opacity:.85;background-image:radial-gradient(2.4px 2.4px at 38px 101px,#ffffffcc 60%,transparent 72%),radial-gradient(2.1px 2.1px at 137px 24px,#ffffffe6 60%,transparent 72%),radial-gradient(2.7px 2.7px at 129px 54px,#fff 60%,transparent 72%),radial-gradient(2.1px 2.1px at 107px 17px,#fff 60%,transparent 72%),radial-gradient(2.1px 2.1px at 108px 15px,#ffffffcc 60%,transparent 72%),radial-gradient(2.1px 2.1px at 57px 161px,#ffffffcc 60%,transparent 72%),radial-gradient(2.7px 2.7px at 15px 147px,#ffffffcc 60%,transparent 72%);background-size:200px 180px;animation:snow1 48s linear infinite}
+.snowfx::before{content:'';opacity:.9;background-image:radial-gradient(4.1px 4.1px at 113px 23px,#ffffffcc 60%,transparent 72%),radial-gradient(4.8px 4.8px at 148px 214px,#fff 60%,transparent 72%),radial-gradient(4.3px 4.3px at 292px 157px,#ffffffcc 60%,transparent 72%),radial-gradient(4.7px 4.7px at 92px 52px,#ffffffcc 60%,transparent 72%),radial-gradient(4.4px 4.4px at 96px 190px,#fff 60%,transparent 72%);background-size:320px 280px;animation:snow2 62s linear infinite}
+.snowfx::after{content:'';opacity:.65;filter:blur(1px);background-image:radial-gradient(7.4px 7.4px at 32px 288px,#fff 40%,transparent 72%),radial-gradient(7.5px 7.5px at 254px 348px,#ffffffcc 40%,transparent 72%),radial-gradient(7.1px 7.1px at 160px 238px,#ffffffcc 40%,transparent 72%),radial-gradient(8.3px 8.3px at 185px 153px,#fff 40%,transparent 72%);background-size:460px 400px;animation:snow3 80s linear infinite}
+@keyframes snow1{from{background-position:0 0}to{background-position:200px 900px}}
+@keyframes snow2{from{background-position:0 0}to{background-position:-320px 840px}}
+@keyframes snow3{from{background-position:0 0}to{background-position:460px 800px}}
+@media (prefers-reduced-motion:reduce){.snowfx,.snowfx::before,.snowfx::after{animation:none}}
 #stageWrap{flex:1;position:relative;overflow:hidden}
 #play.wp #body{padding-right:300px}
 #cells{position:absolute;inset:0}
