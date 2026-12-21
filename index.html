@@ -814,6 +814,7 @@ function buildTree(st){
     <filter id="halo" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5.5"/></filter>
     <radialGradient id="starGlow"><stop offset="0" stop-color="#fff7c8" stop-opacity=".9"/><stop offset=".45" stop-color="#ffe8a0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe8a0" stop-opacity="0"/></radialGradient>
     <radialGradient id="moonGlow"><stop offset=".45" stop-color="#fff4c2" stop-opacity=".35"/><stop offset="1" stop-color="#fff4c2" stop-opacity="0"/></radialGradient>
+    <radialGradient id="treeGlowG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#b8ffc9" stop-opacity=".5"/><stop offset=".5" stop-color="#7ee0a0" stop-opacity=".16"/><stop offset="1" stop-color="#7ee0a0" stop-opacity="0"/></radialGradient>
     <linearGradient id="starFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff59a"/><stop offset="1" stop-color="#ffd23a"/></linearGradient>
     <radialGradient id="snowBall" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4f8fd"/><stop offset="1" stop-color="#d9e6f4"/></radialGradient>
     <mask id="moonCut" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="800"><rect x="1080" y="60" width="140" height="140" fill="#fff"/><circle cx="1126" cy="113" r="42" fill="#000"/></mask>
@@ -833,7 +834,7 @@ function buildTree(st){
   <g class="moon" opacity="0"><circle cx="1150" cy="135" r="46" fill="#fff1bd" mask="url(#moonCut)"/></g>
   <path d="M612 610 H668 L676 700 Q640 708 604 700 Z" fill="#8a5632" stroke="#5e3a20" stroke-width="3"/>
   ${tiers.slice().reverse().map(([top,bot,hw,n],i)=>{ const p=tierPath(top,bot,hw,n); return `<path class="tshadow" d="${p}" fill="#247a4a" transform="translate(0 9)"/><path d="${p}" fill="url(#tg)" stroke="#2b8a53" stroke-width="2"/>${tex[3-i]}`; }).join('')}
-  ${tiers.map(([top,bot,hw])=>{ const y=bot-46, w=edgeAt(top,bot,hw,y)*1.04; return `<path class="gar" d="M${(640-w).toFixed(1)} ${y} Q640 ${y+46} ${(640+w).toFixed(1)} ${y}" fill="none" stroke="#1f3a2c" stroke-width="2.2" opacity=".9"/>`; }).join('')}
+  ${tiers.map(([top,bot,hw])=>{ const y=bot-46, w=edgeAt(top,bot,hw,y)*1.1; return `<path class="gar" d="M${(640-w).toFixed(1)} ${y} Q640 ${y+46} ${(640+w).toFixed(1)} ${y}" fill="none" stroke="#1f3a2c" stroke-width="2.2" opacity=".9"/>`; }).join('')}
   <g class="halosG" filter="url(#halo)" opacity="0"></g>
   <g class="bulbsG"></g>
   <g class="snowman" transform="translate(1090 0)">
@@ -864,19 +865,19 @@ function buildTree(st){
     <path d="M-34 705 H34 M-32 718 H32" stroke="#d9a44a" stroke-width="2" stroke-dasharray="5 4"/>
     </g>
   </g>
-  <circle class="starHalo" cx="640" cy="90" r="150" fill="url(#starGlow)" opacity="0"/>
+  <circle class="starHalo" cx="640" cy="90" r="190" fill="url(#starGlow)" opacity="0"/>
   <g class="star"><polygon points="${starPts(640,88,54,28)}" fill="url(#starFill)" stroke="#f2ae00" stroke-width="8" stroke-linejoin="round"/></g>
   <text class="svgTitle" x="24" y="${H-22}" font-family="Jua, sans-serif" font-size="26" fill="#6b8a9e"></text>`;
   st.title=s.querySelector('.svgTitle');
   const bg=s.querySelector('.bulbsG'), hg=s.querySelector('.halosG');
   s.querySelectorAll('.gar').forEach((path,gi)=>{
-    const L=path.getTotalLength(), n=Math.max(6,Math.round(L/26));
+    const L=path.getTotalLength(), n=Math.max(6,Math.round(L/40));
     for(let i=0;i<n;i++){
       const p=path.getPointAtLength(L*(i+.5)/n), x=p.x.toFixed(1), y=(p.y+3).toFixed(1);
       const mk=(r,fill)=>{ const e=document.createElementNS('http://www.w3.org/2000/svg','circle'); e.setAttribute('cx',x); e.setAttribute('cy',y); e.setAttribute('r',r); if(fill) e.setAttribute('fill',fill); return e; };
-      const c=mk('6'); c.setAttribute('stroke-width','1.2');
+      const c=mk('6.5'); c.setAttribute('stroke-width','1.2');
       c.dataset.c=BULB_COLORS[(i*3+gi*2)%BULB_COLORS.length];
-      const h=mk('14',c.dataset.c), core=mk('2.4','#ffffff');
+      const h=mk('19',c.dataset.c), core=mk('3.2','#ffffff');
       hg.appendChild(h); c._halo=h; c._core=core;
       bg.appendChild(c); bg.appendChild(core); st.bulbs.push(c);
     }
@@ -896,8 +897,8 @@ function nightify(st){
   const on=lightsOn, s=st.svg, q=c=>s.querySelector(c), op=(c,v)=>q(c).setAttribute('opacity',v);
   op('.nightRect', on?.95:0); op('.starsG', on?1:0); op('.moon', on?1:0); op('.dimRect', on?.42:0);
   op('.halosG', on?1:0); op('.starHalo', on?1:0); op('.smEyes', on?0:1); op('.smHappy', on?1:0);
-  q('.tg1').setAttribute('stop-color', on?'#2f8d5d':'#5fcf8a'); q('.tg2').setAttribute('stop-color', on?'#1b5e3f':'#34a465');
-  s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#123f2b':'#247a4a'));
+  q('.tg1').setAttribute('stop-color', on?'#4cb27b':'#5fcf8a'); q('.tg2').setAttribute('stop-color', on?'#226f4a':'#34a465');
+  s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#17513a':'#247a4a'));
   const sr=q('.star'); on?sr.setAttribute('filter','url(#glow)'):sr.removeAttribute('filter');
   s.classList.toggle('lit', on);
   st.title.setAttribute('fill', on?'#c9d6ff':'#6b8a9e');
