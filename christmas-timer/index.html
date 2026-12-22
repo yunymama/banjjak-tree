@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>크리스마스 그림 타이머</title>
-<meta name="claude:search" content="교실 화면에 띄우는 크리스마스 쉬는 시간 타이머입니다. 기본 10분이며 분과 초를 바꾸거나 버튼으로 시간을 정하고 시작, 멈춤, 처음으로를 누를 수 있습니다. 귀여운 동물 친구들이 크리스마스를 보내는 그림 5장이 배경으로 랜덤하게 천천히 바뀌고, 눈이 내리며 캐럴 10곡이 돌아가며 나옵니다. 카운트다운 타이머, 휴식 시간 알림.">
+<meta name="claude:search" content="교실 화면에 띄우는 크리스마스 쉬는 시간 타이머입니다. 기본 10분이며 분과 초를 바꾸거나 버튼으로 시간을 정하고 시작, 멈춤, 처음으로를 누를 수 있습니다. 귀여운 동물 친구들이 크리스마스를 보내는 그림 5장이 배경으로 랜덤하게 천천히 바뀌고, 눈이 내리며 크리스마스 배경음악이 반복해서 나옵니다. 카운트다운 타이머, 휴식 시간 알림.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@700&display=swap" rel="stylesheet">
@@ -34,6 +34,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 @keyframes tw{from{opacity:1}to{opacity:.35}}
 </style>
 <div class="lights" id="lights" aria-hidden="true"></div>
+<audio id="bgm" src="audio/bgm.mp3" loop preload="metadata"></audio>
 <canvas id="snow" aria-hidden="true"></canvas>
 
 <div id="bg" aria-hidden="true"><div class="bgl"></div><div class="bgl"></div></div>
@@ -122,8 +123,6 @@ body.run .panel{opacity:.35}body.run .panel:hover,body.run .panel:focus-within{o
     <span class="sep"></span>
     <div class="grp">
       <button id="music" class="on" aria-pressed="true">음악 켜짐</button>
-      <button id="nextSong" aria-label="다음 곡">다음 곡</button>
-      <span id="song" class="songname"></span>
       <input id="vol" type="range" min="0" max="100" value="60" aria-label="음악 소리 크기">
       <button id="nextBg">배경 바꾸기</button>
       <button id="full">전체 화면</button>
@@ -290,9 +289,13 @@ const Music=(()=>{
     chime(){if(!ac)return;const t=ac.currentTime+.45;const g=master.gain;g.cancelScheduledValues(ac.currentTime);g.setValueAtTime(g.value,ac.currentTime);g.linearRampToValueAtTime(0,ac.currentTime+.3);g.setValueAtTime(Math.max(level,.25),t-.05);['C5','E5','G5','C6','G5','C6','E6'].forEach((n,i)=>bell(hz(n),t+i*.22,.8,.3));jingle(t);jingle(t+.3);jingle(t+.6)}
   };
 })();
+/* background music: uploaded track (Web Audio stays only for the end chime) */
+{const bgm=$('bgm');let fadeT=null;const lv=()=>Math.pow($('vol').value/100,1.6);
+Music.play=function(){clearInterval(fadeT);bgm.volume=lv();const p=bgm.play();if(p)p.catch(()=>{})};
+Music.stop=function(){clearInterval(fadeT);if(bgm.paused)return;fadeT=setInterval(()=>{const v=bgm.volume-0.08;if(v<=0){bgm.volume=0;bgm.pause();clearInterval(fadeT)}else bgm.volume=v},30)};
+Music.vol=function(){if(!bgm.paused)bgm.volume=lv()};}
 function setMusicBtn(){$('music').classList.toggle('on',musicOn);$('music').textContent=musicOn?'음악 켜짐':'음악 꺼짐';$('music').setAttribute('aria-pressed',musicOn)}
 $('music').onclick=()=>{Music.unlock();musicOn=!musicOn;store.set('music',musicOn);setMusicBtn();if(running)musicOn?Music.play():Music.stop()};
-$('nextSong').onclick=()=>{Music.unlock();Music.next()};
 Music.label();
 $('vol').oninput=()=>{Music.vol($('vol').value);store.set('vol',$('vol').value)};
 
