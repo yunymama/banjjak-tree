@@ -18,7 +18,7 @@
      1) Firebase 콘솔 → 프로젝트 만들기 → Realtime Database 만들기
      2) 프로젝트 설정 → 웹 앱 추가 → firebaseConfig 값을 아래 FIREBASE_CONFIG 에 붙여넣기
      3) Realtime Database 규칙 예시:
-        { "rules": { "ftree": { "$room": { ".read": true, ".write": true } } } }
+        { "rules": { "xtree": { "$room": { ".read": true, ".write": true } } } }
      4) 이 파일을 GitHub Pages / Netlify 에 올리고 주소를 학생들에게 나눠 주세요.
         주소 뒤에 ?room=반코드 를 붙이면 반 코드가 자동으로 채워져요.
 -->
@@ -498,7 +498,7 @@ figcaption{font-family:'Jua';font-size:15px;margin-top:6px}
 
 <script>
 /* ═════════ 설정 ═════════ */
-const FIREBASE_CONFIG = {   // 교실 모드 (mjg-typing 프로젝트의 Realtime Database, ftree 칸만 사용)
+const FIREBASE_CONFIG = {   // 교실 모드 (mjg-typing 프로젝트의 Realtime Database, xtree 칸의 "친구-반코드" 자리 사용)
   apiKey: "AIzaSyDpiIssIi7xxIBUiWLGCvLLW58JmePdQUw",
   authDomain: "mjg-typing.firebaseapp.com",
   databaseURL: "https://mjg-typing-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -642,7 +642,7 @@ let ROOM='', isT=false, me={n:'',a:ANIMALS[0]};
 let S={...DEFAULT_STATE}, users={}, orns={}, imgs={}, curs={};
 let firstState=true, lightsOn=false, sel=null, drag=null, sfxOn=true, focus=null, shown=[], pickerOpen=false;
 const stages={};
-const P = p => `ftree/${ROOM}${p?'/'+p:''}`;
+const P = p => `xtree/친구-${ROOM}${p?'/'+p:''}`;  // 데이터베이스 규칙(xtree)을 그대로 쓰고, 반 코드 앞에 '친구-'를 붙여 반짝 우리반 트리와 따로 저장
 const canEdit = o => o && (isT || o.o===uid);
 const mineAll = () => Object.entries(orns).filter(([,o])=>o.o===uid);
 const nextZ = () => 1 + Object.values(orns).reduce((m,o)=>Math.max(m,o.z||0),0);
