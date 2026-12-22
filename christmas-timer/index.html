@@ -75,7 +75,7 @@ main{position:relative;z-index:3;height:100dvh;display:flex;flex-direction:colum
       <path d="M60 30 C80 5 105 10 115 20 C100 22 95 35 100 45 C85 40 70 42 60 30Z" fill="#2e9e5b"/>
       <circle cx="52" cy="30" r="8" fill="var(--red)"/><circle cx="68" cy="30" r="8" fill="var(--red)"/><circle cx="60" cy="20" r="8" fill="#ff5566"/>
     </svg>
-    <div class="movehint">끌어서 옮기기 · 노란 단추로 크기 조절 · 두 번 눌러 처음대로</div>
+    <div class="movehint">끌어서 옮기기 · 휠·노란 단추로 크기 조절 · 두 번 눌러 처음대로</div>
   <div class="rz" id="rz" title="끌어서 크기 조절" aria-label="타이머 크기 조절"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5 L19 19 M5 5 H11 M5 5 V11 M19 19 H13 M19 19 V13"/></svg></div>
     <div class="face"><div><div id="time" role="timer" aria-live="off">10:00</div><div id="sub">준비 완료</div></div></div>
   </div>
@@ -129,7 +129,7 @@ body.run .panel{opacity:.35}body.run .panel:hover,body.run .panel:focus-within{o
       <button id="full">전체 화면</button>
     </div>
   </div>
-  <div class="hint">스페이스바: 시작/멈춤 · R: 처음으로 · 위쪽 문구는 눌러서 고칠 수 있어요 · 타이머는 끌어서 옮기고 노란 단추로 크기를 바꿀 수 있어요</div>
+  <div class="hint">스페이스바: 시작/멈춤 · R: 처음으로 · 위쪽 문구는 눌러서 고칠 수 있어요 · 타이머는 끌어서 옮기고 마우스 휠이나 노란 단추로 크기를 바꿀 수 있어요</div>
   </div>
 </main>
 
@@ -327,6 +327,7 @@ fl.addEventListener('pointermove',e=>{if(!mode)return;
 const end=()=>{if(!mode)return;mode='';fl.classList.remove('drag','rsz');store.set('floatPos',st)};
 fl.addEventListener('pointerup',end);fl.addEventListener('pointercancel',end);
 fl.addEventListener('dblclick',e=>{if(e.target.id==='msg')return;st={x:0,y:0,k:1};fit();store.set('floatPos',st)});
+let wT=0;fl.addEventListener('wheel',e=>{e.preventDefault();st.k=Math.min(2,Math.max(.35,st.k*Math.exp(-e.deltaY*0.0015)));fit();fl.classList.add('rsz');clearTimeout(wT);wT=setTimeout(()=>{fl.classList.remove('rsz');store.set('floatPos',st)},300)},{passive:false});
 addEventListener('resize',fit);requestAnimationFrame(fit);}
 
 /* restore */
