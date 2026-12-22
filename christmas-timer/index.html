@@ -39,10 +39,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div id="bg" aria-hidden="true"><div class="bgl"></div><div class="bgl"></div></div>
 
 <style>
-main{position:relative;z-index:3;height:100dvh;display:flex;flex-direction:column;align-items:center;padding:62px 16px 12px;gap:clamp(6px,1.5vh,16px)}
-#msg{width:min(900px,100%);text-align:center;background:none;border:0;border-bottom:2px dashed transparent;font-size:clamp(24px,4.2vw,48px);line-height:1.15;color:var(--gold);text-shadow:0 3px 0 #163a5c,0 0 14px rgba(0,0,0,.6);padding:4px}
+main{position:relative;z-index:3;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:58px 16px 150px}
+#float{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.5vh,16px);width:max-content;max-width:100%;transform-origin:50% 50%;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#float.drag{cursor:grabbing}
+.rz{position:absolute;right:5%;bottom:5%;z-index:2;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#3a2a00;display:grid;place-items:center;cursor:nwse-resize;touch-action:none;opacity:0;transition:opacity .3s;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#float:hover .rz,#float.drag .rz,#float.rsz .rz{opacity:1}
+@media (hover:none){.rz{opacity:.9}}
+#msg{field-sizing:content;min-width:8ch;max-width:min(900px,92vw);cursor:text;text-align:center;background:none;border:0;border-bottom:2px dashed transparent;font-size:clamp(24px,4.2vw,48px);line-height:1.15;color:var(--gold);text-shadow:0 3px 0 #163a5c,0 0 14px rgba(0,0,0,.6);padding:4px}
 #msg:hover,#msg:focus{border-bottom-color:rgba(255,209,102,.5);outline:none}
-.clock{position:relative;width:min(56vh,82vw);aspect-ratio:1;flex:none}
+.clock{position:relative;width:min(50vh,70vw);aspect-ratio:1;flex:none}
 .clock>svg:first-child{width:100%;height:100%;transform:rotate(-90deg)}
 #prog{transition:stroke-dashoffset .3s linear,stroke .5s}
 .face{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
@@ -52,9 +57,12 @@ main{position:relative;z-index:3;height:100dvh;display:flex;flex-direction:colum
 .urgent #time{color:var(--warn);animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.07)}}
 .holly{position:absolute;left:50%;top:-6%;width:28%;height:auto;transform:translateX(-50%)}
+.movehint{position:absolute;left:50%;bottom:-2%;transform:translateX(-50%);white-space:nowrap;font-family:"Gaegu",sans-serif;font-size:16px;background:rgba(14,40,70,.85);border-radius:99px;padding:2px 12px;opacity:0;transition:opacity .3s;pointer-events:none}
+#float:hover .movehint,#float.drag .movehint{opacity:1}
 .done #time{color:var(--gold);font-size:min(9vh,13vw)}
 </style>
 <main id="app">
+  <div id="float">
   <input id="msg" aria-label="안내 문구 (눌러서 고칠 수 있어요)" value="쉬는 시간이에요! 화장실 다녀오고 물 마셔요" maxlength="40">
   <div class="clock">
     <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -67,10 +75,15 @@ main{position:relative;z-index:3;height:100dvh;display:flex;flex-direction:colum
       <path d="M60 30 C80 5 105 10 115 20 C100 22 95 35 100 45 C85 40 70 42 60 30Z" fill="#2e9e5b"/>
       <circle cx="52" cy="30" r="8" fill="var(--red)"/><circle cx="68" cy="30" r="8" fill="var(--red)"/><circle cx="60" cy="20" r="8" fill="#ff5566"/>
     </svg>
+    <div class="movehint">끌어서 옮기기 · 노란 단추로 크기 조절 · 두 번 눌러 처음대로</div>
+  <div class="rz" id="rz" title="끌어서 크기 조절" aria-label="타이머 크기 조절"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5 L19 19 M5 5 H11 M5 5 V11 M19 19 H13 M19 19 V13"/></svg></div>
     <div class="face"><div><div id="time" role="timer" aria-live="off">10:00</div><div id="sub">준비 완료</div></div></div>
+  </div>
   </div>
 
 <style>
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 12px 8px;pointer-events:none}
+.dock>*{pointer-events:auto}
 .panel{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 10px;width:min(1000px,100%);background:rgba(14,40,70,.75);border:2px solid rgba(255,255,255,.15);border-radius:22px;padding:10px 14px;transition:opacity .4s}
 .grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
 .panel button{min-height:44px;min-width:44px;padding:0 14px;border-radius:14px;border:0;background:#2b5f8f;cursor:pointer;font-size:18px}
@@ -89,6 +102,7 @@ main{position:relative;z-index:3;height:100dvh;display:flex;flex-direction:colum
 body.run .panel{opacity:.35}body.run .panel:hover,body.run .panel:focus-within{opacity:1}
 @media(max-width:600px){.sep{display:none}main{padding-top:58px}}
 </style>
+  <div class="dock">
   <div class="panel">
     <div class="grp"><label for="preset" class="num">문구</label><select id="preset"></select></div>
     <span class="sep"></span>
@@ -115,7 +129,8 @@ body.run .panel{opacity:.35}body.run .panel:hover,body.run .panel:focus-within{o
       <button id="full">전체 화면</button>
     </div>
   </div>
-  <div class="hint">스페이스바: 시작/멈춤 · R: 처음으로 · 위쪽 문구는 눌러서 고칠 수 있어요</div>
+  <div class="hint">스페이스바: 시작/멈춤 · R: 처음으로 · 위쪽 문구는 눌러서 고칠 수 있어요 · 타이머는 끌어서 옮기고 노란 단추로 크기를 바꿀 수 있어요</div>
+  </div>
 </main>
 
 <script>
@@ -292,6 +307,27 @@ function nextBg(){
 }
 nextBg();let bgT=setInterval(nextBg,20000);
 $('nextBg').onclick=()=>{clearInterval(bgT);nextBg();bgT=setInterval(nextBg,20000)};
+
+/* draggable + resizable timer (clock and message together) */
+{const fl=$('float'),rz=$('rz');let st=store.get('floatPos',{x:0,y:0,k:1}),mode='',sx=0,sy=0,k0=1,d0=1;
+const show=()=>fl.style.transform=`translate(${st.x}px,${st.y}px) scale(${st.k})`;
+function fit(){show();const r=fl.getBoundingClientRect(),vh=innerHeight;let dx=0,dy=0;
+  if(r.width>innerWidth)dx=(innerWidth-r.width)/2-r.left;else if(r.left<0)dx=-r.left;else if(r.right>innerWidth)dx=innerWidth-r.right;
+  if(r.height>vh)dy=(vh-r.height)/2-r.top;else if(r.top<0)dy=-r.top;else if(r.bottom>vh)dy=vh-r.bottom;
+  st.x+=dx;st.y+=dy;show()}
+const centre=()=>{const r=fl.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+fl.addEventListener('pointerdown',e=>{if(e.button||e.target.id==='msg')return;
+  if(rz.contains(e.target)){mode='rsz';const[cx,cy]=centre();k0=st.k;d0=Math.hypot(e.clientX-cx,e.clientY-cy)||1;fl.classList.add('rsz')}
+  else{mode='drag';sx=e.clientX-st.x;sy=e.clientY-st.y;fl.classList.add('drag')}
+  fl.setPointerCapture(e.pointerId);e.preventDefault()});
+fl.addEventListener('pointermove',e=>{if(!mode)return;
+  if(mode==='drag'){st.x=e.clientX-sx;st.y=e.clientY-sy}
+  else{const[cx,cy]=centre();st.k=Math.min(2,Math.max(.35,k0*Math.hypot(e.clientX-cx,e.clientY-cy)/d0))}
+  fit()});
+const end=()=>{if(!mode)return;mode='';fl.classList.remove('drag','rsz');store.set('floatPos',st)};
+fl.addEventListener('pointerup',end);fl.addEventListener('pointercancel',end);
+fl.addEventListener('dblclick',e=>{if(e.target.id==='msg')return;st={x:0,y:0,k:1};fit();store.set('floatPos',st)});
+addEventListener('resize',fit);requestAnimationFrame(fit);}
 
 /* restore */
 $('vol').value=store.get('vol',60);
