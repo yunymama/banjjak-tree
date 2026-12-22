@@ -49,7 +49,7 @@ main{position:relative;z-index:3;height:100dvh;display:flex;flex-direction:colum
 .rz{position:absolute;right:5%;bottom:5%;z-index:2;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#3a2a00;display:grid;place-items:center;cursor:nwse-resize;touch-action:none;opacity:0;transition:opacity .3s;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #float:hover .rz,#float.drag .rz,#float.rsz .rz{opacity:1}
 @media (hover:none){.rz{opacity:.9}}
-#msg{field-sizing:content;min-width:8ch;max-width:min(900px,92vw);cursor:text;text-align:center;background:none;border:0;border-bottom:2px dashed transparent;font-size:clamp(24px,4.2vw,48px);line-height:1.15;color:var(--gold);text-shadow:0 3px 0 #163a5c,0 0 14px rgba(0,0,0,.6);padding:4px}
+#msg{max-width:96vw;cursor:text;text-align:center;background:none;border:0;border-bottom:2px dashed transparent;font-size:clamp(24px,4.2vw,48px);line-height:1.15;color:var(--gold);text-shadow:0 3px 0 #163a5c,0 0 14px rgba(0,0,0,.6);padding:4px}
 #msg:hover,#msg:focus{border-bottom-color:rgba(255,209,102,.5);outline:none}
 .clock{position:relative;width:min(50vh,70vw);aspect-ratio:1;flex:none}
 .clock>svg:first-child{width:100%;height:100%;transform:rotate(-90deg)}
@@ -71,7 +71,8 @@ main{position:relative;z-index:3;height:100dvh;display:flex;flex-direction:colum
   <div class="clock">
     <svg viewBox="0 0 200 200" aria-hidden="true">
       <circle cx="100" cy="100" r="88" fill="rgba(14,40,70,.72)" stroke="rgba(255,255,255,.14)" stroke-width="14"/>
-      <circle id="prog" cx="100" cy="100" r="88" fill="none" stroke="var(--red)" stroke-width="14" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="0"/>
+      <defs><pattern id="cane" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#2e9e5b"/><rect width="7" height="16" fill="#e23b4a"/><rect x="7" width="1.6" height="16" fill="#fff"/><rect x="14.4" width="1.6" height="16" fill="#fff"/></pattern></defs>
+      <circle id="prog" cx="100" cy="100" r="88" fill="none" stroke="#e23b4a" stroke-width="14" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="0"/>
       <circle cx="100" cy="100" r="74" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="2 10"/>
     </svg>
     <svg class="holly" viewBox="0 0 120 50" aria-hidden="true">
@@ -96,8 +97,9 @@ main{position:relative;z-index:3;height:100dvh;display:flex;flex-direction:colum
 #go:hover{background:#f04f5d}
 .panel button.on{background:var(--gold);color:#3a2a00}
 .num{display:flex;align-items:center;gap:4px;font-size:18px}
-#preset{color:#fff;min-height:44px;font-size:17px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:#10304f;padding:0 10px;max-width:100%}
-#preset option,#preset optgroup{background:#10304f;color:#fff}
+#ringPick{width:44px;height:44px;padding:2px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:#10304f;cursor:pointer}
+#preset,#ring{color:#fff;min-height:44px;font-size:17px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:#10304f;padding:0 10px;max-width:100%}
+#ring option,#preset option,#preset optgroup{background:#10304f;color:#fff}
 .num input{width:64px;min-height:44px;font-size:22px;text-align:center;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:#10304f}
 #vol{width:90px;accent-color:var(--gold)}
 .songname{font-family:"Gaegu",sans-serif;font-size:17px;color:var(--gold);max-width:16em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -127,6 +129,8 @@ body.run .panel{opacity:.35}body.run .panel:hover,body.run .panel:focus-within{o
     <div class="grp">
       <button id="music" class="on" aria-pressed="true">음악 켜짐</button>
       <input id="vol" type="range" min="0" max="100" value="60" aria-label="음악 소리 크기">
+      <label for="ring" class="num">테두리</label><select id="ring"></select>
+      <input id="ringPick" type="color" value="#e23b4a" aria-label="테두리 색 직접 고르기" hidden>
       <button id="nextBg">배경 바꾸기</button>
       <button id="full">전체 화면</button>
     </div>
@@ -193,6 +197,16 @@ $('preset').innerHTML=gs.map(g=>`<optgroup label="${g}">`+PRESETS.map((p,i)=>p.g
 function curPreset(){const i=PRESETS.findIndex(p=>p.msg===$('msg').value);return i<0?CUSTOM:PRESETS[i]}
 function syncPreset(){const i=PRESETS.findIndex(p=>p.msg===$('msg').value);$('preset').value=i<0?'custom':String(i)}
 
+/* ring colour */
+const RINGS=[['#e23b4a','빨강'],['#2e9e5b','초록'],['#f2c14e','금색'],['url(#cane)','사탕 줄무늬'],['#4cc9f0','하늘색'],['#ff7eb6','분홍'],['#ffffff','하양'],['custom','직접 고르기']];
+$('ring').innerHTML=RINGS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+let ringSel=store.get('ring','#e23b4a');
+function ringCol(){return ringSel==='custom'?$('ringPick').value:ringSel}
+function syncRing(){$('ring').value=ringSel;$('ringPick').hidden=ringSel!=='custom'}
+$('ring').onchange=()=>{ringSel=$('ring').value;store.set('ring',ringSel);syncRing();draw()};
+$('ringPick').oninput=()=>{store.set('ringPick',$('ringPick').value);draw()};
+$('ringPick').value=store.get('ringPick','#e23b4a');syncRing();
+
 /* display */
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function draw(){
@@ -201,7 +215,7 @@ function draw(){
   if(done){$('time').textContent=pm.end;$('sub').textContent=pm.endSub;$('prog').style.strokeDashoffset=C;app.className='done';document.title=pm.end;return}
   $('time').textContent=fmt(remain);
   $('prog').style.strokeDashoffset=total?C*(1-remain/total):C;
-  $('prog').style.stroke=remain<=60&&running?'var(--warn)':'var(--red)';
+  $('prog').style.stroke=remain<=60&&running?(ringCol()==='#e23b4a'?'var(--warn)':'#e23b4a'):ringCol();
   app.className=running&&remain<=10?'urgent':'';
   $('sub').textContent=running?(remain<=60?'곧 끝나요!':pm.run):(remain<total?'잠깐 멈춤':'준비 완료');
   document.title=(running?fmt(remain)+' · ':'')+'크리스마스 그림 타이머';
@@ -336,10 +350,16 @@ fl.addEventListener('dblclick',e=>{if(e.target.id==='msg')return;st={x:0,y:0,k:1
 let wT=0;fl.addEventListener('wheel',e=>{e.preventDefault();st.k=Math.min(2,Math.max(.35,st.k*Math.exp(-e.deltaY*0.0015)));fit();fl.classList.add('rsz');clearTimeout(wT);wT=setTimeout(()=>{fl.classList.remove('rsz');store.set('floatPos',st)},300)},{passive:false});
 addEventListener('resize',fit);requestAnimationFrame(fit);}
 
+/* size the message banner to its text */
+const fitMsg=()=>{const m=$('msg'),cs=getComputedStyle(m),c=document.createElement('canvas').getContext('2d');c.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)*2+6;m.style.width=Math.ceil(c.measureText(m.value||' ').width+pad)+'px'};
+$('msg').addEventListener('input',fitMsg);$('preset').addEventListener('change',fitMsg);addEventListener('resize',fitMsg);
+try{document.fonts.ready.then(fitMsg)}catch(e){}
+
 /* restore */
 $('vol').value=store.get('vol',60);
 const m=store.get('msg',null);if(m)$('msg').value=m;
-syncPreset();
+syncPreset();fitMsg();
 setMusicBtn();
 total=store.get('total',600);$('mm').value=Math.floor(total/60);$('ss').value=total%60;remain=total;draw();
 }
