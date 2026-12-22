@@ -43,6 +43,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 main{position:relative;z-index:3;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:58px 16px 150px}
 #float{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.5vh,16px);width:max-content;max-width:100%;transform-origin:50% 50%;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 #float.drag{cursor:grabbing}
+#float>#msg,#float>.clock{animation:bob 4.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-6px) rotate(-.4deg)}50%{transform:translateY(-10px) rotate(0)}75%{transform:translateY(-4px) rotate(.4deg)}}
+#float.drag>#msg,#float.drag>.clock,#float.rsz>#msg,#float.rsz>.clock{animation-play-state:paused}
 .rz{position:absolute;right:5%;bottom:5%;z-index:2;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#3a2a00;display:grid;place-items:center;cursor:nwse-resize;touch-action:none;opacity:0;transition:opacity .3s;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #float:hover .rz,#float.drag .rz,#float.rsz .rz{opacity:1}
 @media (hover:none){.rz{opacity:.9}}
