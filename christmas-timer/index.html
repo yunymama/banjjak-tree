@@ -211,7 +211,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.code===
 /* ===== music: public-domain carols, synthesized ===== */
 let musicOn=store.get('music',true);
 const Music=(()=>{
-  let ac=null,master=null,timer=null,t0=0,idx=0,song=0,pos=0;
+  let ac=null,master=null,timer=null,level=.3,t0=0,idx=0,song=0,pos=0;
   const NI={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
   const hz=n=>{const m=n.match(/^([A-G]#?)(\d)$/);return 440*Math.pow(2,(NI[m[1]]+12*(+m[2]+1)-69)/12)};
   const S=s=>s.trim().split(/\s+/).map(t=>{const[n,d]=t.split(':');return[n,+d]});
@@ -267,11 +267,12 @@ const Music=(()=>{
   return{
     label,
     next(){go(1);if(timer)this.play()},
-    unlock(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);this.vol($('vol').value)}if(ac.state==='suspended')ac.resume()}catch(e){}},
-    play(){if(!ac)return;clearInterval(timer);t0=ac.currentTime+.1;sched();timer=setInterval(sched,100)},
-    stop(){clearInterval(timer);timer=null;if(master){const v=master.gain.value;master.gain.setValueAtTime(v,ac.currentTime);master.gain.linearRampToValueAtTime(0,ac.currentTime+.3);setTimeout(()=>{if(!timer)master.gain.value=v},400)}},
-    vol(v){if(master)master.gain.value=(v/100)**2*.9},
-    chime(){if(!ac)return;const t=ac.currentTime+.45;['C5','E5','G5','C6','G5','C6','E6'].forEach((n,i)=>bell(hz(n),t+i*.22,.8,.3));jingle(t);jingle(t+.3);jingle(t+.6)}
+    unlock(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;master.connect(ac.destination);this.vol($('vol').value)}if(ac.state==='suspended')ac.resume()}catch(e){}},
+    gainTo(v,at){const g=master.gain,n=ac.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(v,n+at)},
+    play(){if(!ac)return;if(ac.state==='suspended')ac.resume();clearInterval(timer);this.gainTo(level,.05);t0=ac.currentTime+.1;sched();timer=setInterval(sched,100)},
+    stop(){clearInterval(timer);timer=null;if(master)this.gainTo(0,.3)},
+    vol(v){level=(v/100)**2*.9;if(master&&timer)this.gainTo(level,.05)},
+    chime(){if(!ac)return;const t=ac.currentTime+.45;const g=master.gain;g.cancelScheduledValues(ac.currentTime);g.setValueAtTime(g.value,ac.currentTime);g.linearRampToValueAtTime(0,ac.currentTime+.3);g.setValueAtTime(Math.max(level,.25),t-.05);['C5','E5','G5','C6','G5','C6','E6'].forEach((n,i)=>bell(hz(n),t+i*.22,.8,.3));jingle(t);jingle(t+.3);jingle(t+.6)}
   };
 })();
 function setMusicBtn(){$('music').classList.toggle('on',musicOn);$('music').textContent=musicOn?'음악 켜짐':'음악 꺼짐';$('music').setAttribute('aria-pressed',musicOn)}
