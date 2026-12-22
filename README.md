@@ -12,3 +12,7 @@
 - 선생님 메뉴 비밀번호는 `index.html` 의 `TEACHER_PIN` 에서 바꿀 수 있습니다.
 - `FIREBASE_CONFIG` 가 비어 있으면 체험 모드(같은 브라우저의 탭끼리만 연결)로 동작합니다.
   여러 컴퓨터를 연결하려면 Firebase Realtime Database 설정을 넣어 주세요.
+
+## 크리스마스 타이머
+
+`christmas-timer/` 폴더: 쉬는 시간·수업 활동용 크리스마스 그림 타이머 (그림 배경 랜덤 변경, 캐럴 10곡, 문구 선택).

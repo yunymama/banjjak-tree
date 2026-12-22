@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "app-planning-prompt-maker/**"
+      - "christmas-timer/**"
       - ".github/workflows/deploy-app-planning-prompt-maker.yml"
   workflow_dispatch:
 
@@ -28,10 +29,15 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -r app-planning-prompt-maker/. _site/
+          cp -r christmas-timer _site/christmas-timer
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: app-planning-prompt-maker
+          path: _site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
