@@ -874,7 +874,7 @@ function buildTree(st){
     return t; });
   s.innerHTML = `
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8592b8"/><stop offset=".55" stop-color="#a9b5d2"/><stop offset="1" stop-color="#d8dfee"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b8de"/><stop offset=".5" stop-color="#cbd6ee"/><stop offset="1" stop-color="#f1f4fb"/></linearGradient><radialGradient id="dayGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffdf4" stop-opacity=".85"/><stop offset=".5" stop-color="#fff9ea" stop-opacity=".35"/><stop offset="1" stop-color="#fff9ea" stop-opacity="0"/></radialGradient><linearGradient id="_unused"></linearGradient>
     <linearGradient id="nsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1030"/><stop offset=".55" stop-color="#1d2858"/><stop offset="1" stop-color="#3b4b86"/></linearGradient>
     <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop class="tg1" offset="0" stop-color="#55c68b"/><stop class="tg2" offset="1" stop-color="#34a266"/></linearGradient>
     <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop class="mt1" offset="0" stop-color="#93abcd"/><stop class="mt2" offset="1" stop-color="#bccde4"/></linearGradient>
@@ -896,8 +896,9 @@ function buildTree(st){
   <rect width="${W}" height="${H}" fill="url(#sky)"/>
   <rect class="nightRect" width="${W}" height="${H}" fill="url(#nsky)" opacity="0"/>
   <g class="starsG" opacity="0">${stars}</g>
+  <ellipse class="dayGlow" cx="640" cy="420" rx="620" ry="420" fill="url(#dayGlow)"/>
   <g class="bokeh">${bokeh}</g>
-  <path d="M-40 690 C160 600 330 610 470 660 C560 620 720 620 820 664 C960 606 1140 600 1320 680 V800 H-40Z" fill="#bcc6de" opacity=".8"/>
+  <path d="M-40 690 C160 600 330 610 470 660 C560 620 720 620 820 664 C960 606 1140 600 1320 680 V800 H-40Z" fill="#d3dbee" opacity=".85"/>
   <path d="M-40 720 C200 668 420 676 640 700 C860 676 1080 668 1320 720 V800 H-40Z" fill="#dfe6f3"/>
   <rect class="dimRect" width="${W}" height="${H}" fill="#070c2c" opacity="0"/>
   <path class="gnd" d="M-40 742 C220 712 440 722 640 736 C840 722 1060 712 1320 742 V800 H-40Z" fill="#f4f7fc"/>
@@ -1060,7 +1061,7 @@ function paintBulbs(){
 function nightify(st){
   const on=lightsOn, s=st.svg, q=c=>s.querySelector(c), op=(c,v)=>q(c).setAttribute('opacity',v);
   op('.nightRect', on?1:0); op('.starsG', on?1:0); op('.dimRect', on?.42:0);
-  op('.halosG', on?1:0); op('.starHalo', on?1:0);
+  op('.halosG', on?1:0); op('.starHalo', on?1:0); op('.dayGlow', on?0:1);
   q('.tg1').setAttribute('stop-color', on?'#3f9f6c':'#55c68b'); q('.tg2').setAttribute('stop-color', on?'#1d5f3f':'#34a266');
   const sp=q('.starP'); sp.setAttribute('fill', on?'url(#starFill)':'url(#starSilver)'); sp.setAttribute('stroke', on?'#f2ae00':'#aeb9c6');
   s.querySelectorAll('.tshadow').forEach(p=>p.setAttribute('fill', on?'#0f3a26':'#1f6b45'));
