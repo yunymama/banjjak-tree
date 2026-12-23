@@ -143,6 +143,8 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .trList{display:flex;flex-direction:column;gap:6px;max-height:210px;overflow:auto}
 #tPastBox{margin-top:10px}
 .trPastH{display:flex;align-items:center;gap:6px}
+.trNote{font-size:13px;color:#6a5a40;background:#fff8e1;border-radius:10px;padding:6px 9px;margin:6px 0 4px;line-height:1.5}
+#tLock .trTog{font-size:15px;padding:8px 14px}
 .trTog{margin-left:auto;font-size:13px;padding:4px 10px;border-radius:999px;background:#e2ece6;color:#1f6b45}
 .trItem.past b{color:#5a6a60}
 .trItem{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 2px 0 #0001;cursor:pointer;border:2px solid transparent}
@@ -519,7 +521,7 @@ figcaption{font-family:'Jua';font-size:15px;margin-top:6px}
     <div class="row" id="tPinRow"><label>비밀번호</label><input class="inp code" id="tPin" type="password" maxlength="12"></div>
     <p class="small" id="tWho" hidden></p>
     <p class="small" style="margin-bottom:14px">학생들은 이 반 코드를 입력해 들어와요.</p>
-    <div id="tRoomsBox" hidden><div id="tNowBox"><div class="trHead">📋 지금 열린 반 <small>누르면 그 반으로 들어가요</small></div><div id="tRooms" class="trList"></div></div><div id="tPastBox"><div class="trHead trPastH">🗂️ 이전에 했던 반 <small id="tPastN"></small><button class="trTog" id="tPastTog">펼치기 ▾</button></div><div id="tPast" class="trList" hidden></div></div></div>
+    <div id="tRoomsBox" hidden><div id="tLock" hidden><div class="trHead">🔐 반 목록</div><p class="trNote">지금 열린 반과 예전에 했던 반은 선생님 Google 계정으로 로그인해야 볼 수 있어요.</p><button class="trTog" id="tListLogin">🔐 로그인하고 반 목록 보기</button></div><div id="tNowBox"><div class="trHead">📋 지금 열린 반 <small>누르면 그 반으로 들어가요</small></div><div id="tRooms" class="trList"></div></div><div id="tPastBox"><div class="trHead trPastH">🗂️ 이전에 했던 반 <small id="tPastN"></small><button class="trTog" id="tPastTog">펼치기 ▾</button></div><div id="tPast" class="trList" hidden></div><p class="trNote" id="tScanNote" hidden></p></div></div>
     <button class="big" id="tGo">시작</button>
     <button class="sub" id="tOut" hidden>다른 Google 계정으로 로그인</button>
     <button class="sub" id="tCancel">닫기</button>
@@ -772,11 +774,12 @@ $('#go').onclick = () => { me.n=$('#nm').value.trim(); enter(cleanRoom($('#room'
 const useGoogle = !!FIREBASE_CONFIG;
 async function refreshWho(){
   if(!useGoogle) return;
-  await initDB(); if(DB.mode!=='firebase'){ $('#tPinRow').hidden=false; return; }
+  await initDB(); if(DB.mode!=='firebase'){ $('#tPinRow').hidden=false; loadRooms(); return; }
   const u=await authUser();
   $('#tWho').hidden=false; $('#tOut').hidden=!u;
   $('#tWho').innerHTML = u ? `로그인: <b>${esc(u.email||'')}</b> ${isAdmin(u)?'✅':'(선생님 계정이 아니에요)'}` : '선생님 Google 계정으로 로그인해요.';
   $('#tGo').textContent = isAdmin(u) ? '시작' : '🔐 Google 계정으로 로그인';
+  loadRooms();
 }
 /* ═════════ 📋 지금 열린 반: 선생님이 반 코드를 몰라도 골라 들어가요 ═════════ */
 const ROOMS_PATH='xtree/방목록/state/rooms';  // 열린 반 목록은 두 앱이 함께 써요 (app 칸으로 구분)
@@ -794,8 +797,25 @@ function myRooms(){ try{ return JSON.parse(localStorage.getItem(MYROOMS_K)||'{}'
 function rememberRoom(room){ const m=myRooms(); m[room]=Date.now(); try{ localStorage.setItem(MYROOMS_K, JSON.stringify(m)); }catch(e){} }
 const ROOM_PREFIX = P('').replace(/^[^/]+\//,''); // 반 코드 앞에 붙는 말 (친구들 트리: '친구-')
 const roomKeyFor = room => ROOM_PREFIX + room;
+const DBROOT = P('').split('/')[0];
+const canSeeRooms = () => !DB || DB.mode!=='firebase' || isAdmin(firebase.auth().currentUser);
+// 선생님 로그인 때만: 데이터베이스에 있는 반을 모두 찾아요 (Firebase 규칙에서 선생님 읽기 허용 필요)
+async function scanOldRooms(){
+  try{
+    const u=firebase.auth().currentUser; if(!isAdmin(u)) return null;
+    const tok=await u.getIdToken();
+    const res=await fetch(`${FIREBASE_CONFIG.databaseURL}/${DBROOT}.json?shallow=true&auth=${encodeURIComponent(tok)}`);
+    if(!res.ok) return 'denied';
+    const keys=Object.keys(await res.json()||{});
+    return keys.filter(k=>!['명예의전당','방목록'].includes(k) && (ROOM_PREFIX ? k.startsWith(ROOM_PREFIX) : !k.startsWith('친구-')));
+  }catch(e){ return 'denied'; }
+}
+let roomsSeq=0;
 async function loadRooms(){
-  await initDB();
+  await initDB(); const my=++roomsSeq;
+  const locked=!canSeeRooms();
+  $('#tLock').hidden=!locked; $('#tNowBox').hidden=$('#tPastBox').hidden=locked;
+  if(locked){ $('#tRoomsBox').hidden=false; return; }
   let v=null; try{ v=await DB.get(ROOMS_PATH); }catch(e){ v=null; }
   const now=Date.now(), map={};
   Object.entries(v||{}).forEach(([k,r])=>{ if(r && r.app===APPK && r.room) map[r.room]={k, room:r.room, mode:r.mode, t:r.t||0}; });
@@ -803,20 +823,42 @@ async function loadRooms(){
   const mine=myRooms(), last=cleanRoom(localStorage.getItem('ftree-room')||''); if(last && !mine[last]) mine[last]=0;
   const extra=Object.keys(mine).filter(r=>!map[r]);
   await Promise.all(extra.map(async room=>{ try{ const st=await DB.get('xtree/'+roomKeyFor(room)+'/state'); if(st) map[room]={k:roomKeyFor(room), room, mode:st.mode, t:mine[room]||0, local:true}; }catch(e){} }));
-  const all=Object.values(map).sort((a,b)=>b.t-a.t).slice(0,60);
+  // 옛 반 모두 찾기 (선생님 Google 로그인일 때)
+  let scan=null;
+  if(DB.mode==='firebase'){
+    scan=await scanOldRooms();
+    if(Array.isArray(scan)){
+      const rest=scan.filter(k=>!Object.values(map).some(r=>r.k===k)).slice(0,120);
+      await Promise.all(rest.map(async k=>{ try{
+        const [st,us]=await Promise.all([DB.get(DBROOT+'/'+k+'/state'), DB.get(DBROOT+'/'+k+'/users')]);
+        if(!st && !us) return;
+        const t=Math.max(0,...Object.values(us||{}).map(x=>(x&&x.t)||0));
+        const room=k.slice(ROOM_PREFIX.length); map[room]={k, room, mode:(st||{}).mode, t, old:true};
+      }catch(e){} }));
+    }
+  }
+  if(my!==roomsSeq) return;
+  $('#tScanNote').hidden = scan!=='denied';
+  if(scan==='denied') $('#tScanNote').innerHTML='옛 반을 모두 보려면 Firebase 규칙에 선생님 읽기 권한 한 줄이 필요해요. (지금은 이 컴퓨터에서 연 반과 목록에 남은 반만 보여요)';
+  const all=Object.values(map).sort((a,b)=>b.t-a.t).slice(0,150);
   const counts = await Promise.all(all.map(async r=>{ if(now-r.t>7*24*3600e3) return 0; try{ const u=await DB.get('xtree/'+r.k+'/users'); return Object.values(u||{}).filter(x=>x&&x.n&&x.on).length; }catch(e){ return 0; } }));
   all.forEach((r,i)=>r.live=counts[i]);
   const isNow = r => r.live>0 || now-r.t < 3*3600e3;
   const nowL=all.filter(isNow), pastL=all.filter(r=>!isNow(r));
-  const ago = t => { if(!t) return '예전'; const m=Math.round((now-t)/60000); if(m<1) return '방금'; if(m<60) return `${m}분 전`; const h=Math.round(m/60); if(h<24) return `${h}시간 전`; const d=new Date(t); return `${d.getMonth()+1}월 ${d.getDate()}일`; };
+  const ago = t => { if(!t) return '알 수 없음'; const m=Math.round((now-t)/60000); if(m<1) return '방금'; if(m<60) return `${m}분 전`; const h=Math.round(m/60); if(h<24) return `${h}시간 전`; const d=new Date(t); return `${d.getMonth()+1}월 ${d.getDate()}일`; };
   const row = (r,past) => `<div class="trItem ${past?'past':''}" data-k="${esc(r.k)}" data-room="${esc(r.room)}" data-mode="${r.mode==='solo'?'solo':'team'}"><b>${esc(r.room)}</b><div class="meta">${r.mode==='solo'?'🙋 개인 모드':'👥 팀 모드'} · ${r.live?`<span class="live">🟢 학생 ${r.live}명 접속 중</span>`:'접속한 학생 없음'}<br>마지막 활동 ${ago(r.t)}</div><button class="x" title="목록에서 빼기">✕</button></div>`;
   $('#tRooms').innerHTML = nowL.map(r=>row(r,false)).join('');
   $('#tPast').innerHTML = pastL.map(r=>row(r,true)).join('');
-  $('#tNowBox').hidden = !nowL.length; $('#tPastBox').hidden = !pastL.length;
+  $('#tNowBox').hidden = !nowL.length; $('#tPastBox').hidden = !pastL.length && scan!=='denied';
   $('#tPastN').textContent = pastL.length ? `${pastL.length}개` : '';
   $('#tPast').hidden = !!nowL.length; $('#tPastTog').textContent = $('#tPast').hidden ? '펼치기 ▾' : '접기 ▴';
-  $('#tRoomsBox').hidden = !all.length;
+  $('#tRoomsBox').hidden = !all.length && scan!=='denied';
 }
+$('#tListLogin').onclick=()=>{
+  if(!DB || DB.mode!=='firebase') return loadRooms();
+  const pv=new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({prompt:'select_account'});
+  firebase.auth().signInWithPopup(pv).then(res=>{ if(!isAdmin(res.user)){ toast('선생님 계정이 아니에요'); firebase.auth().signOut(); } refreshWho(); }).catch(e=>{ if(e && e.code!=='auth/popup-closed-by-user' && e.code!=='auth/cancelled-popup-request') toast('로그인하지 못했어요: '+(e.code||e.message)); });
+};
 $('#tPastTog').onclick=()=>{ $('#tPast').hidden=!$('#tPast').hidden; $('#tPastTog').textContent = $('#tPast').hidden ? '펼치기 ▾' : '접기 ▴'; };
 $('#tRooms').onclick=$('#tPast').onclick=e=>{
   const it=e.target.closest('.trItem'); if(!it) return;
@@ -829,7 +871,7 @@ $('#tRooms').onclick=$('#tPast').onclick=e=>{
 };
 $('#tRoom').addEventListener('input', ()=>{ pickedRoom=null; document.querySelectorAll('#tRoomsBox .trItem').forEach(x=>x.classList.remove('on')); });
 $('#homeT').onclick = () => {
-  pickedRoom=null; $('#tRoomsBox').hidden=true; loadRooms();
+  pickedRoom=null; $('#tRoomsBox').hidden=true; if(!useGoogle) loadRooms();
   $('#tRoom').value = cleanRoom(localStorage.getItem('ftree-room')) || String(1000+Math.floor(Math.random()*9000));
   $('#tPin').value=''; $('#tPinRow').hidden=useGoogle; $('#tModal').hidden=false;
   if(useGoogle){ $('#tGo').textContent='⏳ 준비 중…'; refreshWho(); } else $('#tPin').focus();
