@@ -93,6 +93,8 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 #arts{display:flex;gap:8px;overflow-x:auto;padding:4px}
 .art{flex:none;width:84px;height:84px;border-radius:18px;background:#fff;display:grid;place-items:center;position:relative;touch-action:none;cursor:grab;box-shadow:0 4px 0 #0003;animation:pop .3s}
 .art img{max-width:68px;max-height:68px;pointer-events:none}
+.art.new{box-shadow:0 0 0 3px var(--y),0 4px 0 #0003}
+.art::after{content:'♻';position:absolute;left:4px;bottom:2px;font-size:13px;color:#2f8a64;opacity:.8}
 .art .x{position:absolute;right:-4px;top:-4px;width:24px;height:24px;border-radius:50%;background:#555;color:#fff;font-size:13px;line-height:24px;padding:0}
 @keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
 #openDraw{flex:none;background:var(--r);color:#fff;border-radius:16px;padding:12px 18px;font-size:20px;box-shadow:0 5px 0 var(--r2)}
@@ -1252,10 +1254,10 @@ let hintShown=false;
 function updateTray(){
   const on = isT ? shown.length>0 : (treeOpen() && !viewAll), was=$('#palL').hidden;
   $('#palL').hidden = $('#palR').hidden = $('#dock').hidden = !on;
-  const mine=mineAll(), wait=mine.filter(([id,o])=>!o.p && imgs[id]);
-  const box=$('#arts'), have=new Set([...box.children].map(c=>c.dataset.id));
-  wait.forEach(([id])=>{ if(!have.has(id)) box.appendChild(mkArt(id)); });
-  [...box.children].forEach(c=>{ if(!wait.find(([id])=>id===c.dataset.id)) c.remove(); });
+  const mine=mineAll(), lib=myLib();
+  const box=$('#arts'), have=new Set([...box.children].map(c=>c.dataset.k));
+  lib.forEach(it=>{ if(!have.has(it.k)) box.appendChild(mkArt(it)); });
+  [...box.children].forEach(c=>{ const it=lib.find(x=>x.k===c.dataset.k); if(!it) c.remove(); else c.classList.toggle('new', !!it.wait); });
   if(isT){ $('#openDraw').disabled=false; $('#openDraw').textContent='✏️ 장식 그리기'; if(was!==$('#palL').hidden) setTimeout(layout,0); return; }
   const left=Math.max(0,S.lim-mine.length), full=left===0;
   $('#leftTag').hidden=false; $('#leftTag').innerHTML=`남은 장식 <b>${left}</b>`;
@@ -1266,21 +1268,47 @@ function updateTray(){
   if(on && !hintShown){ hintShown=true; $('#hint').hidden=false; setTimeout(()=>$('#hint').hidden=true, 6000); }
   if(was!==$('#palL').hidden) setTimeout(layout,0);
 }
-function mkArt(id){
-  const d=document.createElement('div'); d.className='art'; d.dataset.id=id;
-  d.innerHTML=`<img src="${IMG(id)}" alt=""><button class="x" title="지우기">✕</button>`;
-  d.querySelector('.x').onclick=e=>{ e.stopPropagation(); delOrn(id); };
+/* 내가 그린 장식은 '내 그림 도장'이 되어 여러 번 꺼내 쓸 수 있어요 (이 컴퓨터에 기억) */
+const hashStr = t => { let h=0; for(let i=0;i<t.length;i+=7) h=(h*31+t.charCodeAt(i))|0; return (h>>>0).toString(36)+t.length.toString(36); };
+const LIBK = () => `${UIDK}-lib-${ROOM}-${uid}`;
+function libLoad(){ try{ return JSON.parse(localStorage.getItem(LIBK())||'{"items":[],"hide":[]}'); }catch(e){ return {items:[],hide:[]}; } }
+function libSave(L){ try{ localStorage.setItem(LIBK(), JSON.stringify(L)); }catch(e){ toast('그림을 더 기억할 공간이 없어요'); } }
+function libAdd(src){ const L=libLoad(), k=hashStr(src); if(!L.items.find(x=>x.k===k)) L.items.push({k,src}); L.hide=L.hide.filter(x=>x!==k); libSave(L); }
+function myLib(){
+  const L=libLoad(), hide=new Set(L.hide), out=[], seen=new Set();
+  const add=(src,wait)=>{ const k=hashStr(src); if(hide.has(k)) return; const it=out.find(x=>x.k===k); if(it){ if(wait) it.wait=true; return; } if(seen.has(k)) return; seen.add(k); out.push({k,src,wait}); };
+  L.items.forEach(x=>add(x.src,false));
+  mineAll().forEach(([id,o])=>{ const v=imgs[id]; if(typeof v==='string' && v.startsWith('data:image')) add(v, !o.p); });
+  return out;
+}
+function mkArt(it){
+  const d=document.createElement('div'); d.className='art'+(it.wait?' new':''); d.dataset.k=it.k; d.title='꾹 눌러 트리로 끌어요. 몇 번이든 쓸 수 있어요!';
+  d.innerHTML=`<img src="${it.src}" alt=""><button class="x" title="서랍에서 빼기">✕</button>`;
+  const waitId = () => mineAll().find(([id,o])=>!o.p && imgs[id]===it.src)?.[0];
+  d.querySelector('.x').onclick=e=>{ e.stopPropagation();
+    if(!confirm('이 그림을 서랍에서 뺄까요? (트리에 단 장식은 그대로 있어요)')) return;
+    const L=libLoad(); L.items=L.items.filter(x=>x.k!==it.k); if(!L.hide.includes(it.k)) L.hide.push(it.k); libSave(L);
+    mineAll().forEach(([id,o])=>{ if(!o.p && imgs[id]===it.src) delOrn(id); }); updateTray(); };
   d.addEventListener('pointerdown', e=>{
     if(e.target.closest('.x') || frozen()) return;
+    const wid=waitId();
+    if(!wid && !isT && mineAll().length>=S.lim){ toast(`장식은 ${S.lim}개까지 달 수 있어요`); sfx('del'); d.classList.add('shake'); setTimeout(()=>d.classList.remove('shake'),400); return; }
     e.preventDefault(); d.setPointerCapture(e.pointerId);
-    const g=$('#ghost'); g.src=IMG(id); g.hidden=false; g.style.left=e.clientX+'px'; g.style.top=e.clientY+'px';
+    const g=$('#ghost'); g.src=it.src; g.hidden=false; g.style.left=e.clientX+'px'; g.style.top=e.clientY+'px';
     const mv=ev=>{ g.style.left=ev.clientX+'px'; g.style.top=ev.clientY+'px'; };
     const up=ev=>{
       d.removeEventListener('pointermove',mv); d.removeEventListener('pointerup',up); d.removeEventListener('pointercancel',up);
       g.hidden=true;
       const st = isT ? shown.map(t=>stages[t]).find(x=>x&&inStage(ev,x)) : myStage();
       if(ev.type==='pointerup' && inStage(ev,st) && !frozen()){
-        const p=toStage(ev,st); DB.update(P('orns/'+id), {p:true, x:r1(p.x), y:r1(p.y), z:nextZ(), ...(isT?{t:st.tid}:{})}); sfx('pop'); $('#hint').hidden=true;
+        const p=toStage(ev,st), w2=waitId();
+        if(w2) DB.update(P('orns/'+w2), {p:true, x:r1(p.x), y:r1(p.y), z:nextZ(), ...(isT?{t:st.tid}:{})});
+        else if(isT || mineAll().length<S.lim){
+          const id=uid+'_'+Date.now().toString(36);
+          DB.set(P('imgs/'+id), it.src);
+          DB.set(P('orns/'+id), {o:uid, ...(isT?{t:st.tid}:{}), p:true, x:r1(p.x), y:r1(p.y), s:1, r:0, h:0, tw:false, z:nextZ()});
+        } else { toast(`장식은 ${S.lim}개까지 달 수 있어요`); return; }
+        libAdd(it.src); sfx('pop'); $('#hint').hidden=true;
       } else if(ev.type==='pointerup' && !st && !isT){ pickerOpen=true; renderPicker(); }
     };
     d.addEventListener('pointermove',mv); d.addEventListener('pointerup',up); d.addEventListener('pointercancel',up);
@@ -1442,10 +1470,11 @@ $('#dDone').onclick=()=>{
   const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(cw*k)); c.height=Math.max(1,Math.round(ch*k));
   c.getContext('2d').drawImage(dcv,x0,y0,cw,ch,0,0,c.width,c.height);
   const id=uid+'_'+Date.now().toString(36);
-  DB.set(P('imgs/'+id), c.toDataURL('image/png'));
+  const png=c.toDataURL('image/png'); libAdd(png);
+  DB.set(P('imgs/'+id), png);
   DB.set(P('orns/'+id), {o:uid, p:false, x:0, y:0, s:1, r:0, h:0, tw:false, z:0});
   dx.clearRect(0,0,w,h); D.hist=[]; sfx('ok'); closeDraw();
-  toast(treeOpen() ? (isT ? '그린 장식을 원하는 트리로 끌어 달아요!' : '그린 장식을 꾹 눌러 트리로 끌어 달아요!') : '멋진 장식이에요! ✨');
+  toast(treeOpen() ? (isT ? '그린 장식을 원하는 트리로 끌어 달아요! 여러 번 쓸 수 있어요' : '그린 장식을 꾹 눌러 트리로 끌어요! 아래 서랍에서 몇 번이든 쓸 수 있어요') : '멋진 장식이에요! ✨');
 };
 
 /* ═════════ 선생님 메뉴 ═════════ */
