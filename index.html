@@ -288,6 +288,10 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .lim{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:15px}
 .lim button{padding:6px 10px;border-radius:10px;background:#eef2f4;font-size:15px}
 .lim button.on{background:var(--g2);color:#fff}
+.lim .limIn{display:inline-flex;align-items:center;gap:4px;background:#eef2f4;border-radius:10px;padding:3px 6px}
+.lim .limIn.on{outline:3px solid var(--g2)}
+.lim .limIn input{width:58px;font-size:15px;padding:3px 6px;border-radius:8px;border:2px solid #cfd8dc}
+.lim .limIn button{padding:4px 8px;background:var(--g2);color:#fff}
 .small{font-size:13px;color:#777;margin:0}
 #mus{position:fixed;right:310px;top:66px;width:300px;background:#fff;border-radius:18px;padding:16px;z-index:310;box-shadow:0 10px 30px #0004}
 #mus h3{margin:0 0 8px;display:flex;justify-content:space-between}
@@ -824,7 +828,8 @@ function applyUI(){
     $('#tCur').textContent = S.cur ? '🐭 친구 마우스 숨기기' : '🐭 친구 마우스 보기';
     $('#tCmt').textContent = S.cmtOff ? '💬 댓글 켜기 (개인 모드)' : '💬 댓글 끄기 (개인 모드)'; $('#tCmt').classList.toggle('on', !S.cmtOff);
     $('#tCur').classList.toggle('on', S.cur);
-    $('#tLim').innerHTML = [5,10,15,20,25,30].map(n=>`<button data-n="${n}" class="${S.lim==n?'on':''}">${n}개</button>`).join('');
+    { const L=[5,10,15,20,25,30,35,40], custom=!L.includes(+S.lim);
+      $('#tLim').innerHTML = L.map(n=>`<button data-n="${n}" class="${S.lim==n?'on':''}">${n}개</button>`).join('') + `<span class="limIn ${custom?'on':''}"><input id="tLimIn" type="number" min="1" max="200" placeholder="직접" value="${custom?S.lim:''}">개 <button data-set="1">정하기</button></span>`; }
     document.querySelectorAll('#pMode button').forEach(b=>b.classList.toggle('on', b.dataset.m===S.mode));
     $('#pTeamsRow').hidden = $('#tShuffle').hidden = S.mode!=='team';
     $('#tShuffle').hidden = S.mode!=='team' || S.teams<=1;
@@ -1640,7 +1645,9 @@ $('#tStage').onclick=$('#goAll').onclick=()=>setS({phase: S.phase==='draw'?'tree
 $('#tFrz').onclick=()=>setS({frz:!S.frz});
 $('#tCmt').onclick=()=>setS({cmtOff:!S.cmtOff});
 $('#tCur').onclick=()=>{ if(S.cur) DB.remove(P('cursors')); setS({cur:!S.cur}); };
-$('#tLim').onclick=e=>{ const b=e.target.closest('button'); if(b) setS({lim:+b.dataset.n}); };
+$('#tLim').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.set) return setLimIn(); setS({lim:+b.dataset.n}); };
+function setLimIn(){ const v=Math.round(+$('#tLimIn').value); if(!(v>=1 && v<=200)){ toast('1부터 200 사이 숫자를 넣어요'); $('#tLimIn').focus(); return; } setS({lim:v}); toast(`한 명이 달 수 있는 장식: ${v}개`); }
+$('#tLim').addEventListener('keydown', e=>{ if(e.target.id==='tLimIn' && e.key==='Enter'){ e.preventDefault(); setLimIn(); } });
 $('#pMode').onclick=e=>{ const b=e.target.closest('button'); if(b && b.dataset.m!==S.mode) setS({mode:b.dataset.m}); };
 $('#pTeams').onclick=e=>{ const b=e.target.closest('button'); if(b) setS({teams:+b.dataset.n}); };
 $('#tShuffle').onclick=()=>{
