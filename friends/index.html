@@ -98,6 +98,28 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .art .x{position:absolute;right:-4px;top:-4px;width:24px;height:24px;border-radius:50%;background:#555;color:#fff;font-size:13px;line-height:24px;padding:0}
 @keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
 #openDraw{flex:none;background:var(--r);color:#fff;border-radius:16px;padding:12px 18px;font-size:20px;box-shadow:0 5px 0 var(--r2)}
+#cmt{position:fixed;right:18px;top:70px;bottom:18px;z-index:270;width:min(400px,calc(100vw - 36px));display:flex;flex-direction:column;background:#fffdf8;border:4px solid #7fc7a2;border-radius:22px;box-shadow:0 14px 40px #0006;padding:12px 14px;color:var(--ink)}
+#cmt[hidden]{display:none}
+#cmt .cmtHead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#cmt .cmtHead b{flex:1;font-family:'Jua';font-size:23px;color:#1f6b45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmt .cmtHead button{width:34px;height:34px;border-radius:50%;background:#eee;font-size:16px;padding:0}
+#cmtList{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px}
+.cm{display:flex;gap:8px;align-items:flex-start;animation:pop .25s}
+.cm .bub{background:#eef8f2;border-radius:4px 16px 16px 16px;padding:7px 11px;max-width:calc(100% - 46px);position:relative}
+.cm.me{flex-direction:row-reverse}.cm.me .bub{background:#fff1c9;border-radius:16px 4px 16px 16px}
+.cm .who{font-size:13px;color:#4c6a5a;display:flex;gap:6px;align-items:center}
+.cm .who time{color:#9aa}
+.cm .txt{font-size:17px;word-break:break-word;line-height:1.35}
+.cm .del{background:none;padding:0 2px;font-size:13px;color:#b55;margin-left:auto}
+.cmEmpty{text-align:center;color:#7a8a80;margin:30px 0;font-size:16px;line-height:1.6}
+.cmtQuick{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.cmtQuick button{font-size:20px;padding:4px 8px;border-radius:10px;background:#f1f5f2}
+.cmtIn{display:flex;gap:6px}
+.cmtIn input{flex:1;min-width:0;font-size:17px;padding:9px 12px;border-radius:12px;border:2px solid #cfe3d8}
+.cmtIn button{background:var(--g2);color:#fff;border-radius:12px;padding:8px 14px;font-size:17px}
+.cell .lab .cmtB{margin-left:6px;flex:none;background:#ffffffe0;color:#1f6b45;border-radius:999px;padding:2px 10px;font-size:15px;font-family:inherit}
+.cell .lab .cmtB.new{background:var(--y);color:var(--ink);animation:pop .4s}
+#cmtMine.new{background:var(--y);color:var(--ink)}
 #fameBtn{flex:none;background:#ffcf3f;color:#4a3500;border-radius:16px;padding:12px 16px;font-size:19px;box-shadow:0 5px 0 #d9a514}
 #fame{position:fixed;left:150px;bottom:110px;z-index:260;width:min(620px,calc(100vw - 180px));max-height:56vh;display:flex;flex-direction:column;background:#fffaf0;border:4px solid #ffcf3f;border-radius:22px;box-shadow:0 14px 40px #0006;padding:12px 14px}
 #fame[hidden]{display:none}
@@ -365,6 +387,7 @@ figcaption{font-family:'Jua';font-size:15px;margin-top:6px}
     <button id="shotBtn" hidden title="내 트리를 사진 파일로 컴퓨터에 저장">📷 사진</button>
     <button id="stSave" hidden title="내 트리와 그림을 우리반 갤러리에 저장">💾 갤러리 저장</button>
     <button id="stGal" hidden title="우리반 작품 갤러리 보기">🖼️ 갤러리</button>
+    <button id="cmtMine" hidden title="내 트리에 달린 댓글">💬 댓글</button>
     <button id="snd" title="효과음">🔔</button>
     <button id="musBtn" hidden title="노래">🎵</button>
     <button id="fsBtn" hidden title="전체 화면">⛶ 전체 화면</button>
@@ -393,6 +416,11 @@ figcaption{font-family:'Jua';font-size:15px;margin-top:6px}
   <button id="bMinus" title="작게">➖</button><button id="bPlus" title="크게">➕</button>
   <button id="bL" title="왼쪽으로 돌리기">↺</button><button id="bR" title="오른쪽으로 돌리기">↻</button>
   <button id="bCol" title="색 바꾸기">🎨</button><button id="bTw" title="반짝반짝">✨</button><button id="bDel" title="지우기">🗑️</button><button id="bFame" title="명예의 전당 보관함에 넣기" hidden>🏆</button>
+</div>
+<div id="cmt" hidden><div class="cmtHead"><b id="cmtTitle">💬 댓글</b><button id="cmtX" title="닫기">✕</button></div>
+  <div id="cmtList"></div>
+  <div class="cmtQuick"><button>👍</button><button>😍</button><button>🎄</button><button>✨</button><button>👏</button><button>🥰</button><button>⭐</button></div>
+  <form id="cmtForm" class="cmtIn"><input id="cmtTxt" maxlength="60" placeholder="친구 트리에 따뜻한 한마디!" autocomplete="off"><button type="submit">보내기</button></form>
 </div>
 <div id="fame" hidden><div class="fameHead"><b>🏆 명예의 전당</b><small id="fameSub"></small><button id="fameX" title="닫기">✕</button></div><div id="fameList"></div></div>
 
@@ -467,6 +495,7 @@ figcaption{font-family:'Jua';font-size:15px;margin-top:6px}
   <button class="pb" id="tFrz">🧊 얼음 (잠깐 멈춤)</button>
   <button class="pb" id="tMus">🎵 노래 고르기</button>
   <button class="pb" id="tCur">🐭 친구 마우스 보기</button>
+  <button class="pb" id="tCmt">💬 댓글 끄기 (개인 모드)</button>
   <div class="lim">한 명이 달 수 있는 장식 <span id="tLim"></span></div>
   <button class="pb" id="tDraw">✏️ 장식 그리기</button>
   <button class="pb" id="tSave">📷 트리 사진 저장</button>
@@ -759,6 +788,7 @@ async function enter(room, teacher, init){
   DB.watchChildren(P('imgs'), (k,v)=>{ imgs[k]=v; renderOrns(); }, k=>{ delete imgs[k]; renderOrns(); });
   DB.watch(P('orns'), v=>{ orns=v||{}; renderOrns(); });
   DB.watch(P('cursors'), v=>{ curs=v||{}; renderCurs(); });
+  DB.watch(P('cmts'), v=>{ onCmts(v||{}); });
   if(!fameWatching){ fameWatching=true; DB.watch(FAME, v=>{ fame=v||{}; renderFame(); }); }
   renderFame();
   if(isT) showPanel(true);
@@ -802,6 +832,7 @@ function applyUI(){
     $('#tFrz').textContent = S.frz ? '☀️ 땡! (다시 움직이기)' : '🧊 얼음 (잠깐 멈춤)';
     $('#tFrz').classList.toggle('on', S.frz);
     $('#tCur').textContent = S.cur ? '🐭 친구 마우스 숨기기' : '🐭 친구 마우스 보기';
+    $('#tCmt').textContent = S.cmtOff ? '💬 댓글 켜기 (개인 모드)' : '💬 댓글 끄기 (개인 모드)'; $('#tCmt').classList.toggle('on', !S.cmtOff);
     $('#tCur').classList.toggle('on', S.cur);
     $('#tLim').innerHTML = [5,10,15,20,25,30].map(n=>`<button data-n="${n}" class="${S.lim==n?'on':''}">${n}개</button>`).join('');
     document.querySelectorAll('#pMode button').forEach(b=>b.classList.toggle('on', b.dataset.m===S.mode));
@@ -1241,9 +1272,9 @@ function renderOrns(){
     if(drag && drag.id===id) continue;
     place(el,o);
   }
-  shown.forEach(tid=>{ const st=stages[tid]; if(st) st.lab.innerHTML=`<span class="nm">${st.name}</span>${st.k*W>230?`<small>장식 ${cnt[tid]||0}개</small>`:''}`; });
+  shown.forEach(tid=>{ const st=stages[tid]; if(st) st.lab.innerHTML=`<span class="nm">${st.name}</span>${st.k*W>230?`<small>장식 ${cnt[tid]||0}개</small>`:''}${cmtOn()?cmtBtn(tid):''}`; });
   if(sel && !els[sel]) select(null); else if(sel) requestAnimationFrame(positionBar);
-  updateTray(); updateCounts(); applyWait();
+  updateTray(); updateCounts(); applyWait(); renderCmtUI();
 }
 function mkOrn(id){
   const el=document.createElement('div'); el.className='orn'; el.dataset.id=id;
@@ -1415,6 +1446,62 @@ function mkArt(it){
   return d;
 }
 $('#openDraw').onclick=()=>openDraw();
+
+/* ═════════ 💬 개인 모드 댓글: 친구 트리에 한마디 ═════════ */
+let cmts={}, cmtTid=null, cmtSeen=null;
+const cmtOn = () => S.mode==='solo' && !S.cmtOff;
+const cmtList = tid => Object.entries(cmts[tid]||{}).filter(([,c])=>c&&c.x).sort((a,b)=>a[1].t-b[1].t);
+const cmtBtn = tid => { const n=cmtList(tid).length; return `<button class="cmtB ${!isT&&tid===treeOf(uid)&&cmtUnread()?'new':''}" data-tid="${tid}" title="댓글 보기·쓰기">💬 ${n}</button>`; };
+const cmtReadK = () => `${UIDK}-cmtread-${ROOM}-${uid}`;
+function cmtUnread(){ const mine=cmtList(treeOf(uid)).filter(([,c])=>c.o!==uid); const last=+(localStorage.getItem(cmtReadK())||0); return mine.filter(([,c])=>c.t>last).length; }
+function onCmts(v){
+  const first=cmtSeen===null, before=cmtSeen||new Set(); cmtSeen=new Set();
+  const myT=treeOf(uid);
+  for(const tid in v) for(const id in (v[tid]||{})){
+    cmtSeen.add(id); const c=v[tid][id];
+    if(!first && !before.has(id) && c && c.o!==uid && !isT && tid===myT && cmtTid!==tid){ toast(`💬 ${c.n}: ${c.x}`); sfx('pop'); }
+  }
+  cmts=v; renderCmtUI();
+}
+function renderCmtUI(){
+  const on=cmtOn();
+  $('#cmtMine').hidden = isT || !on || !treeOf(uid) || !treeOpen();
+  if(!$('#cmtMine').hidden){ const n=cmtList(treeOf(uid)).length, u=cmtUnread(); $('#cmtMine').textContent = u ? `💬 새 댓글 ${u}` : `💬 댓글 ${n}`; $('#cmtMine').classList.toggle('new', !!u); }
+  shown.forEach(tid=>{ const st=stages[tid]; if(!st) return; const old=st.lab.querySelector('.cmtB'); if(on){ const tmp=document.createElement('span'); tmp.innerHTML=cmtBtn(tid); old?old.replaceWith(tmp.firstChild):st.lab.appendChild(tmp.firstChild); } else if(old) old.remove(); });
+  if(!on && !$('#cmt').hidden) $('#cmt').hidden=true;
+  if(!$('#cmt').hidden) drawCmts();
+}
+function openCmt(tid){
+  if(!cmtOn()){ toast('지금은 댓글을 쓸 수 없어요'); return; }
+  cmtTid=tid; $('#cmt').hidden=false; select(null);
+  $('#cmtTitle').textContent = `💬 ${treeName(tid).replace(/^[^\p{L}\p{N}]+/u,'')}`;
+  drawCmts(); setTimeout(()=>$('#cmtTxt').focus(),50);
+}
+function drawCmts(){
+  const tid=cmtTid, list=cmtList(tid), box=$('#cmtList');
+  if(!isT && tid===treeOf(uid)){ try{ localStorage.setItem(cmtReadK(), String(Date.now())); }catch(e){} }
+  box.innerHTML = list.length ? list.map(([id,c])=>{ const d=new Date(c.t), mine=c.o===uid;
+    return `<div class="cm ${mine?'me':''}">${avatar(c.a,36)}<div class="bub"><div class="who"><b>${esc(c.n)}</b><time>${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}</time>${(mine||isT)?`<button class="del" data-id="${id}" title="지우기">✕</button>`:''}</div><div class="txt">${esc(c.x)}</div></div></div>`; }).join('')
+    : `<div class="cmEmpty">아직 댓글이 없어요.<br>첫 번째로 따뜻한 한마디를 남겨 볼까요? 🎄</div>`;
+  box.scrollTop=box.scrollHeight;
+  const myT=!isT && tid===treeOf(uid); $('#cmtTxt').placeholder = myT ? '고마워! 하고 답글을 남겨요' : '친구 트리에 따뜻한 한마디!';
+  renderCmtUIBadges();
+}
+function renderCmtUIBadges(){ if(!isT && treeOf(uid)){ const u=cmtUnread(); $('#cmtMine').classList.toggle('new', !!u); if(!u) $('#cmtMine').textContent=`💬 댓글 ${cmtList(treeOf(uid)).length}`; } }
+async function sendCmt(x){
+  x=(x||'').replace(/\s+/g,' ').trim().slice(0,60); if(!x || !cmtTid) return;
+  if(!cmtOn()){ toast('지금은 댓글을 쓸 수 없어요'); return; }
+  const last=sendCmt.last||0; if(Date.now()-last<1500){ toast('조금 천천히 보내요 😊'); return; } sendCmt.last=Date.now();
+  const id=uid+'_'+Date.now().toString(36);
+  try{ await DB.set(P('cmts/'+cmtTid+'/'+id), {o:uid, n:isT?'선생님':me.n, a:me.a, x, t:Date.now()}); $('#cmtTxt').value=''; sfx('ok'); }
+  catch(e){ toast('댓글 저장이 막혀 있어요. 선생님께 말씀해 주세요'); }
+}
+$('#cmtForm').onsubmit=e=>{ e.preventDefault(); sendCmt($('#cmtTxt').value); };
+document.querySelectorAll('.cmtQuick button').forEach(b=>b.onclick=()=>sendCmt(b.textContent));
+$('#cmtList').onclick=e=>{ const d=e.target.closest('.del'); if(!d) return; if(confirm('이 댓글을 지울까요?')) DB.remove(P('cmts/'+cmtTid+'/'+d.dataset.id)); };
+$('#cmtX').onclick=()=>{ $('#cmt').hidden=true; cmtTid=null; };
+$('#cmtMine').onclick=()=>{ const t=treeOf(uid); if(t) openCmt(t); };
+$('#cells').addEventListener('click', e=>{ const b=e.target.closest('.cmtB'); if(!b) return; e.stopPropagation(); openCmt(b.dataset.tid); }, true);
 
 /* ═════════ 🏆 명예의 전당: 선생님이 고른 아이들 그림을 모두가 꺼내 쓰는 보관함 (반이 바뀌어도 남아요) ═════════ */
 const FAME_PATH='xtree/명예의전당/items';  // 명예의 전당은 두 앱이 함께 써요
@@ -1605,7 +1692,7 @@ function openDraw(){
 }
 function closeDraw(){ $('#drawBox').hidden=true; applyWait(); }
 $('#dQuit').onclick=closeDraw;
-$('#wGo').onclick=()=>{ goTree=true; applyWait(); updateTray(); sfx('ok'); };
+$('#wGo').onclick=()=>{ goTree=true; applyWait(); updateTray(); renderCmtUI(); sfx('ok'); };
 $('#dDone').onclick=()=>{
   const w=dcv.width, h=dcv.height, d=dx.getImageData(0,0,w,h).data;
   let x0=w,y0=h,x1=-1,y1=-1;
@@ -1632,6 +1719,7 @@ const setS = v => DB.update(P('state'), v);
 $('#tLight').onclick=()=>setS({lights: S.lights?0:Date.now()});
 $('#tStage').onclick=$('#goAll').onclick=()=>setS({phase: S.phase==='draw'?'tree':'draw'});
 $('#tFrz').onclick=()=>setS({frz:!S.frz});
+$('#tCmt').onclick=()=>setS({cmtOff:!S.cmtOff});
 $('#tCur').onclick=()=>{ if(S.cur) DB.remove(P('cursors')); setS({cur:!S.cur}); };
 $('#tLim').onclick=e=>{ const b=e.target.closest('button'); if(b) setS({lim:+b.dataset.n}); };
 $('#pMode').onclick=e=>{ const b=e.target.closest('button'); if(b && b.dataset.m!==S.mode) setS({mode:b.dataset.m}); };
