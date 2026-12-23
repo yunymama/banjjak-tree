@@ -249,6 +249,10 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .cnt i{font-style:normal;color:var(--r);font-size:34px}
 #roster{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:180px;overflow:auto;margin-bottom:16px}
 .chip{background:#eef2ee;border-radius:999px;padding:3px 10px 3px 4px;font-size:15px;display:inline-flex;align-items:center;gap:4px}
+.chip .kickX{margin-left:2px;width:20px;height:20px;border-radius:50%;background:#0002;color:#544;font-size:11px;padding:0;line-height:20px}
+.chip .kickX:hover{background:#e53935;color:#fff}
+.cell .lab .kickB{margin-left:6px;flex:none;background:#ffffffe0;border-radius:999px;padding:2px 8px;font-size:15px}
+.cell .lab .kickB:hover{background:#e53935}
 .chip.ok{background:#cfeedd;font-weight:bold}
 .chip.off{opacity:.45}
 
@@ -805,7 +809,7 @@ async function enter(room, teacher, init){
   DB.connected(ok=>{ const n=$('#net'); n.textContent = DB.mode==='local' ? '🧪 체험 모드' : (ok?'🟢 연결됨':'🔴 연결 끊김'); });
   $('#tNet').textContent = DB.mode==='local' ? '체험 모드: 이 컴퓨터의 다른 탭끼리만 연결돼요. 교실에서 쓰려면 파일 안에 Firebase 설정을 넣어 주세요.' : 'Firebase에 연결되어 있어요.';
   DB.watch(P('state'), onState);
-  DB.watch(P('users'), v=>{ users=v||{}; refresh(); });
+  DB.watch(P('users'), v=>{ users=v||{}; for(const k in (S.kick||{})) delete users[k]; refresh(); });
   DB.watchChildren(P('imgs'), (k,v)=>{ imgs[k]=v; renderOrns(); }, k=>{ delete imgs[k]; renderOrns(); });
   DB.watch(P('orns'), v=>{ orns=v||{}; renderOrns(); });
   DB.watch(P('cursors'), v=>{ curs=v||{}; renderCurs(); });
@@ -822,6 +826,7 @@ function onState(v){
   if(!v){ if(isT) DB.set(P('state'), {...DEFAULT_STATE}); return; }
   const prev=S; S={...DEFAULT_STATE, ...v};
   if(!firstState && !isT && S.rs && S.rs!==prev.rs){ sessionStorage.removeItem(UIDK); location.reload(); return; }
+  if(!isT && S.kick && S.kick[uid]){ kickedOut(); return; }
   if(!firstState && (S.mode!==prev.mode || S.teams!==prev.teams)){
     focus=null;
     if(!isT) toast(S.mode==='solo' ? '🙋 개인 모드: 나만의 트리를 꾸며요' : (S.teams>1 ? '👥 팀 모드: 우리 팀 트리를 함께 꾸며요' : '👥 반 전체가 트리 하나를 함께 꾸며요'));
@@ -1298,7 +1303,7 @@ function renderOrns(){
     if(drag && drag.id===id) continue;
     place(el,o);
   }
-  shown.forEach(tid=>{ const st=stages[tid]; if(st) st.lab.innerHTML=`<span class="nm">${st.name}</span>${st.k*W>230?`<small>장식 ${cnt[tid]||0}개</small>`:''}${likeOn()?likeBtn(tid):''}${cmtOn()?cmtBtn(tid):''}`; });
+  shown.forEach(tid=>{ const st=stages[tid]; if(st) st.lab.innerHTML=`<span class="nm">${st.name}</span>${st.k*W>230?`<small>장식 ${cnt[tid]||0}개</small>`:''}${likeOn()?likeBtn(tid):''}${cmtOn()?cmtBtn(tid):''}${isT&&S.mode==='solo'&&tid[0]==='U'?`<button class="kickB" data-k="${tid.slice(1)}" title="이 학생 내보내기">🚪</button>`:''}`; });
   if(sel && !els[sel]) select(null); else if(sel) requestAnimationFrame(positionBar);
   updateTray(); updateCounts(); applyWait(); renderCmtUI(); renderLikeUI();
 }
@@ -1475,6 +1480,26 @@ function mkArt(it){
   return d;
 }
 $('#openDraw').onclick=()=>openDraw();
+
+/* ═════════ 🚪 잘못 들어온 학생 내보내기 (선생님) ═════════ */
+function kickUser(k){
+  if(!isT) return; const u=users[k]||{}, name=u.n||'이 학생';
+  if(!confirm(`${name} 학생을 내보낼까요?\n\n이 학생의 트리와 장식, 댓글·좋아요가 모두 지워지고\n학생 화면은 처음 화면으로 돌아가요. (다시 들어올 수 있어요)`)) return;
+  setS({kick:{...(S.kick||{}), [k]:Date.now()}});
+  Object.entries(orns).forEach(([id,o])=>{ if(o.o===k){ DB.remove(P('orns/'+id)); DB.remove(P('imgs/'+id)); } });
+  DB.remove(P('users/'+k)); DB.remove(P('cursors/'+k));
+  DB.remove(P('likes/U'+k)); for(const t in likes) if((likes[t]||{})[k]) DB.remove(P('likes/'+t+'/'+k));
+  DB.remove(P('cmts/U'+k)); for(const t in cmts) for(const id in (cmts[t]||{})) if(cmts[t][id] && cmts[t][id].o===k) DB.remove(P('cmts/'+t+'/'+id));
+  delete users[k]; if(focus==='U'+k) focus=null; pvStop(); refresh();
+  toast(`🚪 ${name} 학생을 내보냈어요`); sfx('del');
+}
+let kickedShown=false;
+function kickedOut(){
+  if(kickedShown) return; kickedShown=true;
+  DB.remove(P('users/'+uid)); sessionStorage.removeItem(UIDK);
+  document.body.insertAdjacentHTML('beforeend', `<div class="ov" style="z-index:999"><div class="card" style="max-width:520px;text-align:center;padding:30px"><h2 style="margin:0 0 12px">🚪 이 반에서 나왔어요</h2><p style="font-size:19px;line-height:1.6;margin:0 0 20px">선생님이 이 반에서 내보냈어요.<br>반 코드와 이름을 다시 확인하고 들어와요!</p><button class="big" onclick="location.reload()">처음 화면으로</button></div></div>`);
+}
+document.addEventListener('click', e=>{ const b=e.target.closest('.kickB,.kickX'); if(!b || !isT) return; e.preventDefault(); e.stopPropagation(); kickUser(b.dataset.k); }, true);
 
 /* ═════════ 🔍 모두 보기: 마우스를 올리면 크게 미리보기 ═════════ */
 let pvTid=null, pvTimer=null, pvSeq=0;
@@ -1656,7 +1681,7 @@ function updateCounts(){
   const teamed = S.mode==='team' && S.teams>1;
   $('#roster').innerHTML = list.sort((a,b)=>(teamed?(teamOf(a[0])||99)-(teamOf(b[0])||99):0)||(a[1].t||0)-(b[1].t||0)).map(([k,u])=>{
     const t=teamed&&teamOf(k);
-    return `<span class="chip ${owners.has(k)?'ok':''} ${u.on===false?'off':''}">${teamed?`<b title="${t?TEAMS[t-1].n:'팀 없음'}">${t?teamIcon(t-1,22):'❔'}</b>`:''}${avatar(u.a,24)} ${esc(u.n)}${owners.has(k)?' ✔':''}</span>`;
+    return `<span class="chip ${owners.has(k)?'ok':''} ${u.on===false?'off':''}">${teamed?`<b title="${t?TEAMS[t-1].n:'팀 없음'}">${t?teamIcon(t-1,22):'❔'}</b>`:''}${avatar(u.a,24)} ${esc(u.n)}${owners.has(k)?' ✔':''}${isT?`<button class="kickX" data-k="${k}" title="이 학생 내보내기">✕</button>`:''}</span>`;
   }).join('') || '<span class="small">아직 들어온 친구가 없어요</span>';
 }
 
