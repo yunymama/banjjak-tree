@@ -1910,6 +1910,7 @@ async function saveWorks(silent){
   toast('💾 작품을 저장하고 있어요…');
   const prevFocus=focus; focus=null; syncStages(); renderOrns();
   await new Promise(r=>setTimeout(r,120));
+  if(S.mode==='solo'){ const r=await saveEachStudent(all); focus=prevFocus; syncStages(); renderOrns(); return r; }
   const trees=[];
   for(const tid of all){ if(!stages[tid]) continue; const cv=await treeCanvas(tid); trees.push({name:treeName(tid), img:toJpeg(cv,800)}); }
   focus=prevFocus; syncStages(); renderOrns();
@@ -1922,6 +1923,27 @@ async function saveWorks(silent){
   await DB.set(P('galleryIdx/'+id), {t:Date.now(), title, thumb, nT:trees.length, nD:drawings.length});
   if(!silent) toast(`💾 저장했어요! 트리 ${trees.length}개, 그림 ${drawings.length}개`);
   sfx('ok'); return true;
+}
+// 개인 모드: 학생마다 따로 '○○의 작품'으로 저장 (같은 날 다시 저장하면 새 모습으로 바뀌어요)
+async function saveEachStudent(all){
+  const d=new Date(), day=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  const hm=`${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  let n=0, skip=0;
+  for(const tid of all){
+    const k=tid.slice(1), u=users[k]; if(!u || !u.n || u.bot || !stages[tid]) continue;
+    const cnt=Object.values(orns).filter(o=>o.p && ornTree(o)===tid).length; if(!cnt){ skip++; continue; }
+    const cv=await treeCanvas(tid), img=toJpeg(cv,800), thumb=toJpeg(cv,320,.7);
+    const seen=new Set(), drawings=[];
+    Object.entries(orns).forEach(([id,o])=>{ const v=imgs[id]; if(o.o===k && typeof v==='string' && v.startsWith('data:image') && !seen.has(v)){ seen.add(v); drawings.push({name:u.n, img:v}); } });
+    const id=('s_'+k+'_'+day).replace(/[.#$\[\]\/]/g,''), title=`${u.n}의 작품 · ${hm}`;
+    try{
+      await DB.set(P('gallery/'+id), {t:Date.now(), title, by:k, trees:[{name:`${u.n}의 트리`, img}], drawings});
+      await DB.set(P('galleryIdx/'+id), {t:Date.now(), title, by:k, thumb, nT:1, nD:drawings.length});
+      n++;
+    }catch(e){ toast('갤러리 저장이 막혀 있어요 (데이터베이스 규칙 확인)'); return false; }
+  }
+  if(!n){ toast(skip ? '아직 장식을 단 학생이 없어요' : '저장할 트리가 없어요'); return false; }
+  toast(`💾 학생 ${n}명의 트리를 갤러리에 저장했어요!${skip?` (장식이 없는 ${skip}명은 빼고)`:''}`); sfx('ok'); return true;
 }
 let galRO=false, galView=null, lbList=[], lbIdx=0;
 async function openGallery(readOnly){
