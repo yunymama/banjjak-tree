@@ -604,7 +604,7 @@ const FIREBASE_CONFIG = {   // 교실 모드 (mjg-typing 프로젝트의 Realtim
 };
 const ADMIN_EMAILS = ['yunymama@gmail.com'];   // 선생님(관리자) Google 계정 — 여러 개 넣을 수 있어요
 const TEACHER_PIN = '1225';     // Firebase 없이 체험 모드로 쓸 때만 쓰는 비밀번호
-const W = 1280, H = 800, BASE = 92;
+const W = 1280, H = 800, BASE = 92, ORN_MAX = 3;
 const DEFAULT_STATE = {phase:'draw', lights:0, frz:false, cur:false, lim:10, rs:0, mode:'team', teams:1};
 
 
@@ -784,7 +784,7 @@ async function refreshWho(){
 /* ═════════ 📋 지금 열린 반: 선생님이 반 코드를 몰라도 골라 들어가요 ═════════ */
 const ROOMS_PATH='xtree/방목록/state/rooms';  // 열린 반 목록은 두 앱이 함께 써요 (app 칸으로 구분)
 const roomKeyOf = () => P('').replace(/^[^/]+\//,'');
-const APPK = P('').includes('친구-') ? 'friends' : 'tree';
+const APPK = P('').includes('친구-') ? 'friends' : (P('').includes('새해-') ? 'newyear' : 'tree');
 let pickedRoom=null, roomBeat=null;
 function beatRoom(){
   if(!isT || !DB) return;
@@ -807,7 +807,7 @@ async function scanOldRooms(){
     const res=await fetch(`${FIREBASE_CONFIG.databaseURL}/${DBROOT}.json?shallow=true&auth=${encodeURIComponent(tok)}`);
     if(!res.ok) return 'denied';
     const keys=Object.keys(await res.json()||{});
-    return keys.filter(k=>!['명예의전당','방목록'].includes(k) && (ROOM_PREFIX ? k.startsWith(ROOM_PREFIX) : !k.startsWith('친구-')));
+    return keys.filter(k=>!['명예의전당','방목록'].includes(k) && (ROOM_PREFIX ? k.startsWith(ROOM_PREFIX) : !['친구-','새해-'].some(x=>k.startsWith(x))));
   }catch(e){ return 'denied'; }
 }
 let roomsSeq=0;
@@ -1473,7 +1473,7 @@ function bindOrn(el){
   }, {passive:false});
   el.addEventListener('dblclick', ()=>{ const id=el.dataset.id; if(canEdit(orns[id]) && !frozen()) twinkle(id); });
 }
-function scaleOrn(id,f){ const o=orns[id]; if(!o) return; DB.update(P('orns/'+id), {s:r1(clamp((o.s||1)*f,.4,3)*10)/10}); }
+function scaleOrn(id,f){ const o=orns[id]; if(!o) return; DB.update(P('orns/'+id), {s:r1(clamp((o.s||1)*f,.4,ORN_MAX)*10)/10}); }
 function rotOrn(id,d){ const o=orns[id]; if(!o) return; DB.update(P('orns/'+id), {r:((o.r||0)+d)%360}); }
 // 장식 색 바꾸기: 0=원래 색, 숫자=색상 돌리기, -1=흰색
 const ORN_COLORS=[[0,'원래 색'],[-2,'노랑'],[120,''],[180,''],[240,''],[300,''],[-1,'흰색']];
@@ -1521,7 +1521,7 @@ $('#bCol').onclick=()=>sel&&toggleColPop();
 $('#bTw').onclick=()=>sel&&twinkle(sel);
 $('#bDel').onclick=()=>sel&&delOrn(sel);
 $('#bEdit').onclick=()=>{ if(sel && isDrawn(sel)) openEdit(imgs[sel]); };
-$('#bFame').onclick=()=>{ if(!sel) return; const o=orns[sel]||{}; addFame(imgs[sel], o.fn || (users[o.o]||{}).n || (o.o===uid&&isT?'선생님':'친구')); };
+$('#bFame').onclick=()=>{ if(!sel) return; const o=orns[sel]||{}; addFame(imgs[sel], o.fn || (users[o.o]||{}).n || (o.o===uid&&isT?'선생님':'친구'), o.s); };
 addEventListener('keydown', e=>{ if(!sel || e.target.tagName==='INPUT') return; if(e.key==='Delete'||e.key==='Backspace') delOrn(sel); if(e.key==='Escape') select(null); });
 $('#allBtn').onclick=()=>{ pvStop(); viewAll=!viewAll; select(null); $('#hint').hidden=true; syncStages(); renderOrns(); updateTray(); sfx('pop'); };
 $('#backAll').onclick=()=>{ focus=null; select(null); syncStages(); renderOrns(); };
@@ -1550,12 +1550,12 @@ const hashStr = t => { let h=0; for(let i=0;i<t.length;i+=7) h=(h*31+t.charCodeA
 const LIBK = () => `${UIDK}-lib-${ROOM}-${uid}`;
 function libLoad(){ try{ return JSON.parse(localStorage.getItem(LIBK())||'{"items":[],"hide":[]}'); }catch(e){ return {items:[],hide:[]}; } }
 function libSave(L){ try{ localStorage.setItem(LIBK(), JSON.stringify(L)); }catch(e){ toast('그림을 더 기억할 공간이 없어요'); } }
-function libAdd(src){ const L=libLoad(), k=hashStr(src); if(!L.items.find(x=>x.k===k)) L.items.push({k,src}); L.hide=L.hide.filter(x=>x!==k); libSave(L); }
+function libAdd(src, sz){ const L=libLoad(), k=hashStr(src), it=L.items.find(x=>x.k===k); if(!it) L.items.push({k,src,s:sz||1}); else if(sz) it.s=sz; L.hide=L.hide.filter(x=>x!==k); libSave(L); }
 function myLib(){
   const L=libLoad(), hide=new Set(L.hide), out=[], seen=new Set();
-  const add=(src,wait)=>{ const k=hashStr(src); if(hide.has(k)) return; const it=out.find(x=>x.k===k); if(it){ if(wait) it.wait=true; return; } if(seen.has(k)) return; seen.add(k); out.push({k,src,wait}); };
-  L.items.forEach(x=>add(x.src,false));
-  mineAll().forEach(([id,o])=>{ const v=imgs[id]; if(typeof v==='string' && v.startsWith('data:image')) add(v, !o.p); });
+  const add=(src,wait,sz)=>{ const k=hashStr(src); if(hide.has(k)) return; const it=out.find(x=>x.k===k); if(it){ if(wait) it.wait=true; return; } if(seen.has(k)) return; seen.add(k); out.push({k,src,wait,s:sz||1}); };
+  L.items.forEach(x=>add(x.src,false,x.s));
+  mineAll().forEach(([id,o])=>{ const v=imgs[id]; if(typeof v==='string' && v.startsWith('data:image')) add(v, !o.p, o.s); });
   return out;
 }
 function mkArt(it){
@@ -1584,7 +1584,7 @@ function mkArt(it){
         else if(isT || mineAll().length<S.lim){
           const id=uid+'_'+Date.now().toString(36);
           DB.set(P('imgs/'+id), it.src);
-          DB.set(P('orns/'+id), {o:uid, ...(isT?{t:st.tid}:{}), p:true, x:r1(p.x), y:r1(p.y), s:1, r:0, h:0, tw:false, z:nextZ()});
+          DB.set(P('orns/'+id), {o:uid, ...(isT?{t:st.tid}:{}), p:true, x:r1(p.x), y:r1(p.y), s:it.s||1, r:0, h:0, tw:false, z:nextZ()});
         } else { toast(`장식은 ${S.lim}개까지 달 수 있어요`); return; }
         libAdd(it.src); sfx('pop'); $('#hint').hidden=true;
       } else if(ev.type==='pointerup' && !st && !isT){ pickerOpen=true; renderPicker(); }
@@ -1739,11 +1739,11 @@ const FAME_PATH='xtree/명예의전당/items';  // 명예의 전당은 두 앱�
 const FAME=FAME_PATH;
 let fame={}, fameWatching=false;
 const isDrawn = id => typeof imgs[id]==='string' && imgs[id].startsWith('data:image');
-async function addFame(src, name){
+async function addFame(src, name, sz){
   if(!isT || !src || !src.startsWith('data:image')) return;
   const id=hashStr(src);
   if(fame[id]){ toast(`이미 명예의 전당에 있어요 (${fame[id].n})`); return; }
-  try{ await DB.set(FAME+'/'+id, {src, n:name||'친구', room:ROOM, t:Date.now()}); toast(`🏆 ${name}의 그림을 명예의 전당에 넣었어요!`); sfx('ok'); }
+  try{ await DB.set(FAME+'/'+id, {src, n:name||'친구', room:ROOM, t:Date.now(), s:sz||1}); toast(`🏆 ${name}의 그림을 명예의 전당에 넣었어요!`); sfx('ok'); }
   catch(e){ toast('명예의 전당 저장이 막혀 있어요 (데이터베이스 규칙 확인)'); }
 }
 function renderFame(){
@@ -1771,7 +1771,7 @@ function renderFame(){
         if(ev.type==='pointerup' && inStage(ev,st) && !frozen() && (isT || mineAll().length<S.lim)){
           const p=toStage(ev,st), id=uid+'_'+Date.now().toString(36);
           DB.set(P('imgs/'+id), f.src);
-          DB.set(P('orns/'+id), {o:uid, ...(isT?{t:st.tid}:{}), p:true, x:r1(p.x), y:r1(p.y), s:1, r:0, h:0, tw:false, z:nextZ(), fn:f.n});
+          DB.set(P('orns/'+id), {o:uid, ...(isT?{t:st.tid}:{}), p:true, x:r1(p.x), y:r1(p.y), s:f.s||1, r:0, h:0, tw:false, z:nextZ(), fn:f.n});
           sfx('pop'); toast(`✨ ${f.n}의 장식을 달았어요!`);
         }
       };
@@ -1960,7 +1960,7 @@ $('#dQuit').onclick=closeDraw;
 function applyEdit(oldSrc, png){
   const L=libLoad(), ok=hashStr(oldSrc), nk=hashStr(png);
   const i=L.items.findIndex(x=>x.k===ok);
-  if(i>=0) L.items[i]={k:nk, src:png}; else if(!L.items.find(x=>x.k===nk)) L.items.push({k:nk, src:png});
+  if(i>=0) L.items[i]={k:nk, src:png, s:L.items[i].s}; else if(!L.items.find(x=>x.k===nk)) L.items.push({k:nk, src:png});
   if(!L.hide.includes(ok)) L.hide.push(ok); L.hide=L.hide.filter(x=>x!==nk); libSave(L);
   let n=0, t=Date.now();
   mineAll().forEach(([id,o])=>{
