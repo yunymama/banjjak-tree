@@ -73,7 +73,9 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 /* ── 수업 화면 ── */
 #play{position:fixed;inset:0;display:flex;flex-direction:column;background:#163d2c}
 #top{height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--g);color:#fff;flex:none}
-#top .ttl{font-family:'Jua';font-size:24px;margin-right:auto}
+#top .ttl{font-family:'Jua';font-size:24px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#top .pill,#top button{white-space:nowrap;flex:none}
+@media (max-width:1400px){#top .ttl{font-size:20px} #top button{padding:6px 9px;font-size:16px} #top{gap:7px}}
 .pill{background:#ffffff22;border-radius:999px;padding:5px 12px;font-size:15px;white-space:nowrap}
 .pill.code{background:var(--y);color:var(--ink);font-family:'Jua';font-size:18px}
 #top button{background:#ffffff22;color:#fff;border-radius:12px;padding:6px 12px;font-size:18px}
@@ -335,7 +337,9 @@ figcaption{font-family:'Jua';font-size:15px;margin-top:6px}
     <span class="pill" id="net">●</span>
     <button id="backAll" hidden>◀ 모두 보기</button>
     <button id="allBtn" hidden>🖼️ 모두 보기</button>
-    <button id="shotBtn" hidden title="내 트리 사진 저장">📷</button>
+    <button id="shotBtn" hidden title="내 트리를 사진 파일로 컴퓨터에 저장">📷 사진</button>
+    <button id="stSave" hidden title="내 트리와 그림을 우리반 갤러리에 저장">💾 갤러리 저장</button>
+    <button id="stGal" hidden title="우리반 작품 갤러리 보기">🖼️ 갤러리</button>
     <button id="snd" title="효과음">🔔</button>
     <button id="musBtn" hidden title="노래">🎵</button>
     <button id="fsBtn" hidden title="전체 화면">⛶ 전체 화면</button>
@@ -714,7 +718,7 @@ async function enter(room, teacher, init){
   $('#codeTag').textContent = `반 코드 ${room}`;
   $('#meTag').innerHTML = isT ? '👩‍🏫 선생님' : `${avatar(me.a,26)} ${esc(me.n)}`;
   ['#menuBtn','#musBtn'].forEach(s=>$(s).hidden=!isT); $('#fsBtn').hidden=false;
-  $('#shotBtn').hidden = isT; $('#play').classList.toggle('teacher', isT);
+  $('#shotBtn').hidden = $('#stSave').hidden = $('#stGal').hidden = isT; $('#play').classList.toggle('teacher', isT);
   $('#leftTag').hidden = isT;
   if(init) DB.update(P('state'), init);
   if(!isT){
@@ -771,7 +775,7 @@ function applyUI(){
     $('#tFrz').classList.toggle('on', S.frz);
     $('#tCur').textContent = S.cur ? '🐭 친구 마우스 숨기기' : '🐭 친구 마우스 보기';
     $('#tCur').classList.toggle('on', S.cur);
-    $('#tLim').innerHTML = [5,10,15,20].map(n=>`<button data-n="${n}" class="${S.lim==n?'on':''}">${n}개</button>`).join('');
+    $('#tLim').innerHTML = [5,10,15,20,25,30].map(n=>`<button data-n="${n}" class="${S.lim==n?'on':''}">${n}개</button>`).join('');
     document.querySelectorAll('#pMode button').forEach(b=>b.classList.toggle('on', b.dataset.m===S.mode));
     $('#pTeamsRow').hidden = $('#tShuffle').hidden = S.mode!=='team';
     $('#tShuffle').hidden = S.mode!=='team' || S.teams<=1;
@@ -1597,6 +1601,24 @@ $('#lbPrev').onclick=()=>showLB(lbIdx-1); $('#lbNext').onclick=()=>showLB(lbIdx+
 $('#lbDown').onclick=()=>{ const it=lbList[lbIdx]; const a=document.createElement('a'); a.href=it.img; a.download=`우리반트리_${ROOM}_${it.name.replace(/[^\p{L}\p{N} ]/gu,'').trim()||'작품'}.${it.img.startsWith('data:image/png')?'png':'jpg'}`; a.click(); };
 addEventListener('keydown',e=>{ if($('#lb').hidden) return; if(e.key==='ArrowLeft') showLB(lbIdx-1); if(e.key==='ArrowRight') showLB(lbIdx+1); if(e.key==='Escape') $('#lb').hidden=true; });
 $('#tWorks').onclick=()=>saveWorks();
+// 학생: 내 트리(팀 모드면 우리 팀 트리)와 내가 그린 장식을 갤러리에 저장. 같은 날 다시 저장하면 새 모습으로 바뀌어요
+async function saveMine(){
+  const tid=treeOf(uid); if(!tid || !stages[tid]){ toast('트리에 들어간 뒤에 저장할 수 있어요'); return; }
+  toast('💾 내 작품을 저장하고 있어요…');
+  const cv=await treeCanvas(tid), img=toJpeg(cv,800), thumb=toJpeg(cv,320,.7);
+  const drawings=Object.entries(orns).filter(([id,o])=>o.o===uid && typeof imgs[id]==='string' && imgs[id].startsWith('data:image')).map(([id])=>({name:me.n, img:imgs[id]}));
+  const d=new Date(), day=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  const id=('s_'+uid+'_'+day).replace(/[.#$\[\]\/]/g,'');
+  const tname = S.mode==='solo' ? `${me.n}의 트리` : treeName(tid).replace(/^[^\p{L}\p{N}]+/u,'');
+  const title=`${me.n}의 작품 · ${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  try{
+    await DB.set(P('gallery/'+id), {t:Date.now(), title, by:uid, trees:[{name:tname, img}], drawings});
+    await DB.set(P('galleryIdx/'+id), {t:Date.now(), title, by:uid, thumb, nT:1, nD:drawings.length});
+    toast('💾 갤러리에 저장했어요! 🖼️ 갤러리에서 볼 수 있어요'); sfx('ok');
+  }catch(e){ toast('갤러리 저장이 막혀 있어요. 선생님께 말씀해 주세요'); }
+}
+$('#stSave').onclick=saveMine;
+$('#stGal').onclick=()=>openGallery(true);
 $('#tGal').onclick=()=>openGallery(false);
 $('#homeGal').onclick=async()=>{
   const r=cleanRoom($('#room').value) || cleanRoom(localStorage.getItem('xtree-room'));
