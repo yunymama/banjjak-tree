@@ -98,6 +98,19 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .art .x{position:absolute;right:-4px;top:-4px;width:24px;height:24px;border-radius:50%;background:#555;color:#fff;font-size:13px;line-height:24px;padding:0}
 @keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
 #openDraw{flex:none;background:var(--r);color:#fff;border-radius:16px;padding:12px 18px;font-size:20px;box-shadow:0 5px 0 var(--r2)}
+#fameBtn{flex:none;background:#ffcf3f;color:#4a3500;border-radius:16px;padding:12px 16px;font-size:19px;box-shadow:0 5px 0 #d9a514}
+#fame{position:fixed;left:150px;bottom:110px;z-index:260;width:min(620px,calc(100vw - 180px));max-height:56vh;display:flex;flex-direction:column;background:#fffaf0;border:4px solid #ffcf3f;border-radius:22px;box-shadow:0 14px 40px #0006;padding:12px 14px}
+#fame[hidden]{display:none}
+#fame .fameHead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#fame .fameHead b{font-family:'Jua';font-size:24px;color:#8a5a00}
+#fame .fameHead small{flex:1;color:#7a6a50;font-size:14px}
+#fame .fameHead button{width:34px;height:34px;border-radius:50%;background:#eee;font-size:16px;padding:0}
+#fameList{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;overflow:auto;padding:4px}
+.fItem{position:relative;background:#fff;border-radius:16px;box-shadow:0 3px 0 #0002;padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;touch-action:none;cursor:grab}
+.fItem img{width:72px;height:72px;object-fit:contain;pointer-events:none}
+.fItem span{font-size:14px;color:#6a4a00;background:#fff3c4;border-radius:999px;padding:1px 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fItem .x{position:absolute;right:-5px;top:-5px;width:24px;height:24px;border-radius:50%;background:#555;color:#fff;font-size:13px;padding:0;line-height:24px}
+.fEmpty{grid-column:1/-1;text-align:center;color:#7a6a50;padding:20px 6px;font-size:16px;line-height:1.6}
 #openDraw:disabled{background:#9aa5a0;box-shadow:0 5px 0 #7c8682}
 #hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#0009;color:#fff;font-family:'Jua';font-size:22px;padding:10px 24px;border-radius:999px;z-index:39;pointer-events:none;animation:bn 1.6s ease-in-out infinite;white-space:nowrap}
 .pill.left{background:#fff;color:var(--ink);font-family:'Jua';font-size:16px}
@@ -361,7 +374,7 @@ figcaption{font-family:'Jua';font-size:15px;margin-top:6px}
     <aside class="spal" id="palL" hidden></aside>
     <div id="stageWrap">
       <div id="cells"></div>
-      <div id="dock" hidden><button id="openDraw">✏️ 장식 그리기</button><div id="arts"></div></div>
+      <div id="dock" hidden><button id="openDraw">✏️ 장식 그리기</button><button id="fameBtn" hidden>🏆 명예의 전당</button><div id="arts"></div></div>
       <div id="hint" hidden>장식을 꾹 눌러 트리로 끌어 봐요!</div>
       <div id="empty" hidden></div>
       <section class="card" id="stageCard" hidden>
@@ -379,8 +392,9 @@ figcaption{font-family:'Jua';font-size:15px;margin-top:6px}
 <div id="bar" hidden>
   <button id="bMinus" title="작게">➖</button><button id="bPlus" title="크게">➕</button>
   <button id="bL" title="왼쪽으로 돌리기">↺</button><button id="bR" title="오른쪽으로 돌리기">↻</button>
-  <button id="bCol" title="색 바꾸기">🎨</button><button id="bTw" title="반짝반짝">✨</button><button id="bDel" title="지우기">🗑️</button>
+  <button id="bCol" title="색 바꾸기">🎨</button><button id="bTw" title="반짝반짝">✨</button><button id="bDel" title="지우기">🗑️</button><button id="bFame" title="명예의 전당 보관함에 넣기" hidden>🏆</button>
 </div>
+<div id="fame" hidden><div class="fameHead"><b>🏆 명예의 전당</b><small id="fameSub"></small><button id="fameX" title="닫기">✕</button></div><div id="fameList"></div></div>
 
 <div id="colPop" hidden></div>
 
@@ -494,7 +508,7 @@ figcaption{font-family:'Jua';font-size:15px;margin-top:6px}
 <div class="ov" id="lb" hidden>
   <button class="lbBtn" id="lbPrev">◀</button>
   <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption>
-    <div class="row" style="margin-top:10px"><button class="pb" id="lbDown">⬇️ 내려받기</button><button class="pb" id="lbX">닫기</button></div></figure>
+    <div class="row" style="margin-top:10px"><button class="pb" id="lbFame" hidden>🏆 명예의 전당에</button><button class="pb" id="lbDown">⬇️ 내려받기</button><button class="pb" id="lbX">닫기</button></div></figure>
   <button class="lbBtn" id="lbNext">▶</button>
 </div>
 <div class="ov" id="ice" hidden><b>🧊</b><p>얼음!</p><small>선생님을 봐요</small></div>
@@ -745,6 +759,8 @@ async function enter(room, teacher, init){
   DB.watchChildren(P('imgs'), (k,v)=>{ imgs[k]=v; renderOrns(); }, k=>{ delete imgs[k]; renderOrns(); });
   DB.watch(P('orns'), v=>{ orns=v||{}; renderOrns(); });
   DB.watch(P('cursors'), v=>{ curs=v||{}; renderCurs(); });
+  if(!fameWatching){ fameWatching=true; DB.watch(FAME, v=>{ fame=v||{}; renderFame(); }); }
+  renderFame();
   if(isT) showPanel(true);
   if(isT && DB.mode==='firebase'){ const u=firebase.auth().currentUser; if(u){ $('#tAcct').hidden=false; $('#tAcct').innerHTML=`👩‍🏫 ${esc(u.email)} · <a href="#" id="tLogout">로그아웃</a>`; $('#tLogout').onclick=async ev=>{ ev.preventDefault(); stopMusic(); await firebase.auth().signOut(); location.reload(); }; } }
 }
@@ -1305,6 +1321,7 @@ function select(id){
   sel=id;
   Object.entries(els).forEach(([k,el])=>el.classList.toggle('sel', k===id));
   $('#bar').hidden = !id;
+  $('#bFame').hidden = !(isT && id && isDrawn(id));
   if(!id) $('#colPop').hidden=true; else if(!$('#colPop').hidden) toggleColPop(true);
   requestAnimationFrame(positionBar);
 }
@@ -1326,6 +1343,7 @@ $('#bR').onclick=()=>sel&&rotOrn(sel,15);
 $('#bCol').onclick=()=>sel&&toggleColPop();
 $('#bTw').onclick=()=>sel&&twinkle(sel);
 $('#bDel').onclick=()=>sel&&delOrn(sel);
+$('#bFame').onclick=()=>{ if(!sel) return; const o=orns[sel]||{}; addFame(imgs[sel], o.fn || (users[o.o]||{}).n || (o.o===uid&&isT?'선생님':'친구')); };
 addEventListener('keydown', e=>{ if(!sel || e.target.tagName==='INPUT') return; if(e.key==='Delete'||e.key==='Backspace') delOrn(sel); if(e.key==='Escape') select(null); });
 $('#allBtn').onclick=()=>{ viewAll=!viewAll; select(null); $('#hint').hidden=true; syncStages(); renderOrns(); updateTray(); sfx('pop'); };
 $('#backAll').onclick=()=>{ focus=null; select(null); syncStages(); renderOrns(); };
@@ -1397,6 +1415,54 @@ function mkArt(it){
   return d;
 }
 $('#openDraw').onclick=()=>openDraw();
+
+/* ═════════ 🏆 명예의 전당: 선생님이 고른 아이들 그림을 모두가 꺼내 쓰는 보관함 (반이 바뀌어도 남아요) ═════════ */
+const FAME_PATH='xtree/명예의전당/items';  // 명예의 전당은 두 앱이 함께 써요
+const FAME=FAME_PATH;
+let fame={}, fameWatching=false;
+const isDrawn = id => typeof imgs[id]==='string' && imgs[id].startsWith('data:image');
+async function addFame(src, name){
+  if(!isT || !src || !src.startsWith('data:image')) return;
+  const id=hashStr(src);
+  if(fame[id]){ toast(`이미 명예의 전당에 있어요 (${fame[id].n})`); return; }
+  try{ await DB.set(FAME+'/'+id, {src, n:name||'친구', room:ROOM, t:Date.now()}); toast(`🏆 ${name}의 그림을 명예의 전당에 넣었어요!`); sfx('ok'); }
+  catch(e){ toast('명예의 전당 저장이 막혀 있어요 (데이터베이스 규칙 확인)'); }
+}
+function renderFame(){
+  const list=Object.entries(fame).sort((a,b)=>b[1].t-a[1].t), n=list.length;
+  $('#fameBtn').textContent = n ? `🏆 명예의 전당 ${n}` : '🏆 명예의 전당';
+  $('#fameBtn').hidden = !isT && !n;
+  $('#fameSub').textContent = isT ? '아이 그림을 누르고 🏆 버튼으로 넣어요. 꾹 눌러 트리로 끌면 달려요' : '친구들이 그린 멋진 장식! 꾹 눌러 트리로 끌어요';
+  const box=$('#fameList');
+  if(!n){ box.innerHTML=`<div class="fEmpty">아직 비어 있어요.${isT?'<br>트리에 달린 아이 그림을 누르고 <b>🏆</b> 버튼을 누르거나,<br>갤러리에서 그림을 크게 보고 <b>🏆 명예의 전당에</b>를 눌러요.':''}</div>`; return; }
+  box.innerHTML=list.map(([id,f])=>`<div class="fItem" data-id="${id}" title="${esc(f.n)}의 작품"><img src="${f.src}" alt=""><span>✨ ${esc(f.n)}</span>${isT?'<button class="x" title="명예의 전당에서 빼기">✕</button>':''}</div>`).join('');
+  box.querySelectorAll('.fItem').forEach(d=>{
+    const f=fame[d.dataset.id];
+    const x=d.querySelector('.x'); if(x) x.onclick=e=>{ e.stopPropagation(); if(confirm(`${f.n}의 그림을 명예의 전당에서 뺄까요? (트리에 단 장식은 그대로 있어요)`)) DB.remove(FAME+'/'+d.dataset.id); };
+    d.addEventListener('pointerdown', e=>{
+      if(e.target.closest('.x') || frozen()) return;
+      if(!treeOpen() || (!isT && viewAll)){ toast('트리 화면에서 끌어 달아요'); return; }
+      if(!isT && mineAll().length>=S.lim){ toast(`장식은 ${S.lim}개까지 달 수 있어요`); sfx('del'); return; }
+      e.preventDefault(); d.setPointerCapture(e.pointerId);
+      const g=$('#ghost'); g.src=f.src; g.hidden=false; g.style.left=e.clientX+'px'; g.style.top=e.clientY+'px';
+      const mv=ev=>{ g.style.left=ev.clientX+'px'; g.style.top=ev.clientY+'px'; };
+      const up=ev=>{
+        d.removeEventListener('pointermove',mv); d.removeEventListener('pointerup',up); d.removeEventListener('pointercancel',up);
+        g.hidden=true;
+        const st = isT ? shown.map(t=>stages[t]).find(x=>x&&inStage(ev,x)) : myStage();
+        if(ev.type==='pointerup' && inStage(ev,st) && !frozen() && (isT || mineAll().length<S.lim)){
+          const p=toStage(ev,st), id=uid+'_'+Date.now().toString(36);
+          DB.set(P('imgs/'+id), f.src);
+          DB.set(P('orns/'+id), {o:uid, ...(isT?{t:st.tid}:{}), p:true, x:r1(p.x), y:r1(p.y), s:1, r:0, h:0, tw:false, z:nextZ(), fn:f.n});
+          sfx('pop'); toast(`✨ ${f.n}의 장식을 달았어요!`);
+        }
+      };
+      d.addEventListener('pointermove',mv); d.addEventListener('pointerup',up); d.addEventListener('pointercancel',up);
+    });
+  });
+}
+$('#fameBtn').onclick=()=>{ $('#fame').hidden=!$('#fame').hidden; if(!$('#fame').hidden){ renderFame(); sfx('pop'); } };
+$('#fameX').onclick=()=>$('#fame').hidden=true;
 function applyWait(){
   if(isT) return;
   const show = !treeOpen() && $('#drawBox').hidden;
@@ -1693,11 +1759,11 @@ async function openSave(id){
   const g=await DB.get(P('gallery/'+id)); if(!g){ toast('작품을 찾지 못했어요'); return openGallery(galRO); }
   galView=g; $('#galBack').hidden=false; $('#galTitle').textContent=`🖼️ ${g.title}`;
   const trees=g.trees||[], drw=g.drawings||[];
-  lbList=trees.map(t=>({name:t.name, img:t.img})).concat(drw.map(t=>({name:t.name+'의 그림', img:t.img, small:true})));
+  lbList=trees.map(t=>({name:t.name, img:t.img})).concat(drw.map(t=>({name:t.name+'의 그림', img:t.img, small:true, who:t.name})));
   $('#galBody').innerHTML=`<h3 class="galH">🎄 트리 (${trees.length})</h3><div class="galTrees">${trees.map((t,i)=>`<figure data-i="${i}"><img src="${t.img}" alt=""><figcaption>${esc(t.name)}</figcaption></figure>`).join('')}</div>
     ${drw.length?`<h3 class="galH">✏️ 아이들이 그린 장식 (${drw.length})</h3><div class="galDrw">${drw.map((t,i)=>`<figure data-i="${trees.length+i}"><img src="${t.img}" alt=""><figcaption>${esc(t.name)}</figcaption></figure>`).join('')}</div>`:''}`;
 }
-function showLB(i){ lbIdx=(i+lbList.length)%lbList.length; const it=lbList[lbIdx]; $('#lb').hidden=false; $('#lbImg').src=it.img; $('#lbImg').classList.toggle('small',!!it.small); $('#lbCap').textContent=`${it.name}  (${lbIdx+1}/${lbList.length})`; }
+function showLB(i){ lbIdx=(i+lbList.length)%lbList.length; const it=lbList[lbIdx]; $('#lb').hidden=false; $('#lbImg').src=it.img; $('#lbImg').classList.toggle('small',!!it.small); $('#lbFame').hidden = galRO || !isT || !it.small; $('#lbCap').textContent=`${it.name}  (${lbIdx+1}/${lbList.length})`; }
 $('#galBody').onclick=async e=>{
   const del=e.target.closest('.galDel');
   if(del){ e.stopPropagation(); if(confirm('이 작품 묶음을 지울까요? 지우면 되돌릴 수 없어요.')){ await DB.remove(P('gallery/'+del.dataset.id)); await DB.remove(P('galleryIdx/'+del.dataset.id)); openGallery(galRO); } return; }
@@ -1707,6 +1773,7 @@ $('#galBody').onclick=async e=>{
 $('#galBack').onclick=()=>openGallery(galRO);
 $('#galX').onclick=()=>{ $('#gal').hidden=true; $('#lb').hidden=true; };
 $('#lbX').onclick=()=>$('#lb').hidden=true;
+$('#lbFame').onclick=()=>{ const it=lbList[lbIdx]; if(it) addFame(it.img, it.who||'친구'); };
 $('#lbPrev').onclick=()=>showLB(lbIdx-1); $('#lbNext').onclick=()=>showLB(lbIdx+1);
 $('#lbDown').onclick=()=>{ const it=lbList[lbIdx]; const a=document.createElement('a'); a.href=it.img; a.download=`친구들트리_${ROOM}_${it.name.replace(/[^\p{L}\p{N} ]/gu,'').trim()||'작품'}.${it.img.startsWith('data:image/png')?'png':'jpg'}`; a.click(); };
 addEventListener('keydown',e=>{ if($('#lb').hidden) return; if(e.key==='ArrowLeft') showLB(lbIdx-1); if(e.key==='ArrowRight') showLB(lbIdx+1); if(e.key==='Escape') $('#lb').hidden=true; });
