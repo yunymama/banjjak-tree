@@ -1657,13 +1657,27 @@ const COLORS=['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#f062
 const D={tool:'pen', size:14, color:COLORS[0], hist:[], down:false, lx:0, ly:0, hue:0, stamp:'star', mirror:false};
 const dcv=$('#dcv'), dx=dcv.getContext('2d',{willReadFrequently:true});
 $('#pal').innerHTML=COLORS.map((c,i)=>`<button data-c="${c}" style="background:${c}" class="${i?'':'on'}"></button>`).join('');
-function setColor(c, btn){ D.color=c; document.querySelectorAll('#pal button').forEach(x=>x.classList.toggle('on',x===btn)); $('#cpick').value=c.length===7?c:'#e53935'; if(D.tool==='eraser'||D.tool==='rainbow') setTool('pen'); }
+function setColor(c, btn){ D.color=c; document.querySelectorAll('#pal button').forEach(x=>x.classList.toggle('on',x===btn)); $('#cpick').value=c.length===7?c:'#e53935'; if(D.tool==='eraser'||D.tool==='rainbow') setTool('pen'); updateCursor(); }
 $('#pal').onclick=e=>{ const b=e.target.closest('button'); if(b) setColor(b.dataset.c,b); };
 $('#cpick').oninput=e=>setColor(e.target.value,null);
-function setTool(t){ D.tool=t; document.querySelectorAll('#toolBtns [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); $('#stampRow').hidden = t!=='stamp'; }
+function setTool(t){ D.tool=t; document.querySelectorAll('#toolBtns [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); $('#stampRow').hidden = t!=='stamp'; updateCursor(); }
+// 그림판 커서: 붓 크기만 한 동그라미 + 진한 테두리라 어디서나 잘 보여요
+function updateCursor(){
+  const r=dcv.getBoundingClientRect(), k=(r.width||400)/dcv.width;
+  const t=D.tool, big=t==='stamp'?Math.max(D.size*2.2,24):(t==='fill'?18:D.size);
+  const d=Math.round(Math.min(Math.max(big*k,14),110)), S2=d+8, c=S2/2, rr=d/2;
+  const col = t==='eraser' ? '#ffffff' : (t==='rainbow' ? 'url(#rb)' : (t==='glitter' ? '#ffd700' : D.color));
+  const fillOp = t==='eraser' ? .55 : .35;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${S2}" height="${S2}" viewBox="0 0 ${S2} ${S2}"><defs><linearGradient id="rb"><stop offset="0" stop-color="#f44"/><stop offset=".5" stop-color="#4c4"/><stop offset="1" stop-color="#48f"/></linearGradient></defs>`+
+    `<circle cx="${c}" cy="${c}" r="${rr}" fill="${col}" fill-opacity="${fillOp}" stroke="#ff2d7a" stroke-width="3"${t==='eraser'?' stroke-dasharray="4 3"':''}/>`+
+    `<circle cx="${c}" cy="${c}" r="${Math.max(rr-2.5,1)}" fill="none" stroke="#fff" stroke-width="1.2"/>`+
+    `<path d="M${c-5} ${c}H${c+5}M${c} ${c-5}V${c+5}" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round"/><path d="M${c-5} ${c}H${c+5}M${c} ${c-5}V${c+5}" stroke="#fff" stroke-width=".8" stroke-linecap="round"/></svg>`;
+  dcv.style.cursor=`url("data:image/svg+xml,${encodeURIComponent(svg)}") ${Math.round(c)} ${Math.round(c)}, crosshair`;
+}
+addEventListener('resize', ()=>{ if(!$('#drawBox').hidden) updateCursor(); });
 document.querySelectorAll('#toolBtns [data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
 $('#stampRow').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; D.stamp=b.dataset.s; document.querySelectorAll('#stampRow button').forEach(x=>x.classList.toggle('on',x===b)); };
-$('#szR').oninput=e=>{ D.size=+e.target.value; $('#szN').textContent=D.size; };
+$('#szR').oninput=e=>{ D.size=+e.target.value; $('#szN').textContent=D.size; updateCursor(); };
 $('#dMirror').onclick=()=>{ D.mirror=!D.mirror; $('#dMirror').classList.toggle('on',D.mirror); $('#dMirror').textContent = D.mirror?'🦋 대칭 켜짐':'🦋 대칭 그리기'; $('#mLine').hidden=!D.mirror; };
 $('#dUndo').onclick=()=>{ const h=D.hist.pop(); if(h) dx.putImageData(h,0,0); };
 $('#dClear').onclick=()=>{ pushHist(); dx.clearRect(0,0,dcv.width,dcv.height); };
@@ -1741,7 +1755,7 @@ const treeOpen = () => isT || S.phase==='tree' || goTree;
 function openDraw(){
   if(!isT && mineAll().length>=S.lim){ toast(`장식은 ${S.lim}개까지 만들 수 있어요`); return; }
   if(editSrc){ dx.clearRect(0,0,dcv.width,dcv.height); D.hist=[]; setDrawMode(null); }
-  $('#drawBox').hidden=false; $('#wait').hidden=true; select(null);
+  $('#drawBox').hidden=false; $('#wait').hidden=true; select(null); requestAnimationFrame(updateCursor);
 }
 let editSrc=null;
 function setDrawMode(edit){
@@ -1759,7 +1773,7 @@ async function openEdit(src){
   const w=im.width*k, h=im.height*k;
   dx.imageSmoothingQuality='high'; dx.drawImage(im,(dcv.width-w)/2,(dcv.height-h)/2,w,h);
   setDrawMode(src);
-  $('#drawBox').hidden=false; $('#wait').hidden=true;
+  $('#drawBox').hidden=false; $('#wait').hidden=true; requestAnimationFrame(updateCursor);
 }
 function closeDraw(){ $('#drawBox').hidden=true; if(editSrc){ dx.clearRect(0,0,dcv.width,dcv.height); D.hist=[]; setDrawMode(null); } applyWait(); }
 $('#dQuit').onclick=closeDraw;
