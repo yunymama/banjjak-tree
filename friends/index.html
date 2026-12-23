@@ -80,6 +80,7 @@ h1,h2,h3,.jua{font-family:'Jua',sans-serif;font-weight:400}
 .pill{background:#ffffff22;border-radius:999px;padding:5px 12px;font-size:15px;white-space:nowrap}
 .pill.code{background:var(--y);color:var(--ink);font-family:'Jua';font-size:18px}
 #top button{background:#ffffff22;color:#fff;border-radius:12px;padding:6px 12px;font-size:18px}
+#top #musBtn.on{background:#fff;color:var(--g)}
 #top button.hl{background:var(--y);color:var(--ink)}
 #body{flex:1;display:flex;min-height:0}
 .spal{width:124px;flex:none;display:flex;flex-direction:column;gap:10px;padding:10px 8px;overflow-y:auto;background:#174f36}
@@ -414,7 +415,7 @@ figcaption{font-family:'Jua';font-size:15px;margin-top:6px}
     <button id="likeMine" hidden title="내 트리를 좋아한 친구">❤️ 0</button>
     <button id="cmtMine" hidden title="내 트리에 달린 댓글">💬 댓글</button>
     <button id="snd" title="효과음">🔔</button>
-    <button id="musBtn" hidden title="노래">🎵</button>
+    <button id="musBtn" hidden title="음악 켜기">🔇 음악 켜기</button>
     <button id="fsBtn" hidden title="전체 화면">⛶ 전체 화면</button>
     <button id="menuBtn" class="hl" hidden>⚙️ 메뉴</button>
   </header>
@@ -1902,7 +1903,9 @@ $('#tShuffle').onclick=()=>{
   const up={}; ks.forEach((k,i)=>up[k+'/tm']=(i%S.teams)+1); DB.update(P('users'), up);
   toast(`🎲 ${ks.length}명을 ${S.teams}팀으로 나눴어요`); sfx('ok');
 };
-$('#tMus').onclick=$('#musBtn').onclick=()=>{ $('#mus').hidden=!$('#mus').hidden; renderSongs(); };
+$('#tMus').onclick=()=>{ $('#mus').hidden=!$('#mus').hidden; renderSongs(); };
+// 위쪽 음표 버튼: 음악 끄기/켜기
+$('#musBtn').onclick=()=>{ if(MUS.playing){ stopMusic(); toast('🔇 음악을 껐어요'); } else { playSong(MUS.idx); toast(`🎵 ${MUS.list[MUS.idx].name}`); } };
 $('#fsBtn').onclick=()=>{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); };
 document.addEventListener('fullscreenchange',()=>{ $('#fsBtn').textContent = document.fullscreenElement ? '⛶ 작은 화면' : '⛶ 전체 화면'; setTimeout(layout,100); });
 $('#tClr').onclick=()=>{ if(confirm('모든 트리의 장식을 지울까요?')){ DB.remove(P('orns')); DB.remove(P('imgs')); } };
@@ -2149,7 +2152,7 @@ function pickChords(seq,key,bar,pick){
   return {chords:out, last, total:beat};
 }
 function playSong(i){
-  stopMusic(); MUS.idx=((i%MUS.list.length)+MUS.list.length)%MUS.list.length; const s=MUS.list[MUS.idx]; MUS.playing=true;
+  stopMusic(); MUS.idx=((i%MUS.list.length)+MUS.list.length)%MUS.list.length; const s=MUS.list[MUS.idx]; MUS.playing=true; renderSongs();
   if(s.url){ const a=new Audio(s.url); a.volume=MUS.vol; a.onended=()=>MUS.playing&&playSong(nextIdx()); a.play().catch(()=>{}); MUS.audio=a; }
   else{
     const c=ac(), g=c.createGain(), lp=c.createBiquadFilter();
@@ -2198,7 +2201,8 @@ function stopMusic(){
   if(MUS.audio){ MUS.audio.pause(); MUS.audio=null; }
   renderSongs();
 }
-function renderSongs(){
+function musIcon(){ const b=$('#musBtn'); b.textContent = MUS.playing ? '🎵 음악 끄기' : '🔇 음악 켜기'; b.title = MUS.playing ? '음악 끄기' : '음악 켜기'; b.classList.toggle('on', MUS.playing); }
+function renderSongs(){ musIcon();
   $('#songs').innerHTML=MUS.list.map((s,i)=>`<button data-i="${i}" class="${MUS.playing&&MUS.idx===i?'on':''}">${MUS.playing&&MUS.idx===i?'🔊':'▶️'} ${esc(s.name)}</button>`).join('');
 }
 $('#songs').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const i=+b.dataset.i; (MUS.playing&&MUS.idx===i) ? stopMusic() : playSong(i); };
